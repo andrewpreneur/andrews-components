@@ -1,16 +1,20 @@
 #!/usr/bin/env bash
 # Supercomputer JOIN (one machine). <source.mp4> may be a Drive file id (fetched with DRIVE_UPLOAD_URL/SECRET).
 # Supercomputer JOIN: parts → one video → sound pass → brand's Drive. No improvising:
-#   bash tools/ysa_edit_join.sh <compId> <source.mp4|driveId> <PARTS_DIR> "<Drive folder>" "<file name>.mp4" <OUT_DIR> [expected parts]
+#   bash tools/ysa_edit_join.sh <compId> <source.mp4|driveId> <PARTS_DIR> "<Drive folder>" "<file name>.mp4" <OUT_DIR> [expected parts] [cues.json]
 # compId's folder holds cues.json; music = Mixkit 525 (downloaded at run time, never bundled). Needs DRIVE_UPLOAD_URL/SECRET.
 # Writes OUT_DIR/result.json {driveId, link, seconds, lufs, peak} and OUT_DIR/sheet.jpg (one frame a second, to LOOK at).
 set -euo pipefail
 KIT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$KIT"
-ID="$1"; SRC="$2"; PARTS="$(readlink -f "$3")"; FOLDER="$4"; NAME="$5"; OUT="$(mkdir -p "$6" && cd "$6" && pwd)"; EXPECT="${7:-0}"
+ID="$1"; SRC="$2"; PARTS="$(readlink -f "$3")"; FOLDER="$4"; NAME="$5"; OUT="$(mkdir -p "$6" && cd "$6" && pwd)"; EXPECT="${7:-0}"; CUESARG="${8:-}"
 fail() { echo "[join] FAILED: $*" >&2; exit 1; }
-CUES="$(ls src/compositions/*/cues.json | head -1)"; [ "$ID" = "gifter-edit" ] && CUES=src/compositions/gifter/cues.json
+
 W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT
 if [ ! -f "$SRC" ]; then python3 tools/drive_fetch.py "$SRC" "$W/source.mp4" >/dev/null || fail "drive_fetch $SRC"; SRC="$W/source.mp4"; fi; SRC="$(readlink -f "$SRC")"
+CUES=src/compositions/gifter/cues.json
+if [ -n "$CUESARG" ]; then CUES="$(readlink -f "$CUESARG")"; [ -f "$CUES" ] || CUES="$(find "$PARTS" -name "$(basename "$CUESARG")" | head -1)"; [ -f "$CUES" ] || fail "cues not found: $CUESARG"; fi
+# a plan.json carrying its own "cues" (from the planner) works as the cues file
+python3 -c "import json,sys;d=json.load(open(sys.argv[1]));json.dump(d['cues'] if isinstance(d,dict) else d,open(sys.argv[2],'w'))" "$CUES" "$W/cues.json" || fail "cues unreadable"; CUES="$W/cues.json"
 find "$PARTS" -name 'part_*.mp4' -printf '%f %p\n' | sort | cut -d' ' -f2- | awk '{print "file \x27"$0"\x27"}' > "$W/list.txt"
 [ -s "$W/list.txt" ] || fail "no parts in $PARTS"; NP=$(wc -l < "$W/list.txt"); echo "[join] $NP parts"
 [ "$EXPECT" = 0 ] || [ "$NP" = "$EXPECT" ] || fail "expected $EXPECT parts, found $NP: $(find "$PARTS" -name 'part_*.mp4' -printf '%f ')"
