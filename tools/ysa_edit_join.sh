@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Supercomputer JOIN (one machine): parts → one video → sound pass → brand's Drive. No improvising:
+#   bash tools/ysa_edit_join.sh <compId> <source.mp4> <PARTS_DIR> "<Drive folder>" "<file name>.mp4" <OUT_DIR>
+# compId's folder holds cues.json; music = Mixkit 525 (downloaded at run time, never bundled). Needs DRIVE_UPLOAD_URL/SECRET.
+# Writes OUT_DIR/result.json {driveId, link, seconds, lufs, peak} and OUT_DIR/sheet.jpg (one frame a second, to LOOK at).
+set -euo pipefail
+KIT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$KIT"
+ID="$1"; SRC="$(readlink -f "$2")"; PARTS="$(readlink -f "$3")"; FOLDER="$4"; NAME="$5"; OUT="$(mkdir -p "$6" && cd "$6" && pwd)"
+fail() { echo "[join] FAILED: $*" >&2; exit 1; }
+CUES="$(ls src/compositions/*/cues.json | head -1)"; [ "$ID" = "gifter-edit" ] && CUES=src/compositions/gifter/cues.json
+W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT
+find "$PARTS" -name 'part_*.mp4' -printf '%f %p\n' | sort | cut -d' ' -f2- | awk '{print "file \x27"$0"\x27"}' > "$W/list.txt"
+[ -s "$W/list.txt" ] || fail "no parts in $PARTS"; echo "[join] $(wc -l < "$W/list.txt") parts"
+ffmpeg -v error -y -f concat -safe 0 -i "$W/list.txt" -c copy "$W/silent.mp4" || fail "concat"
+curl -sSLf -o "$W/music.mp3" "https://assets.mixkit.co/music/525/525.mp3" || fail "music download"
+python3 tools/edit_mix.py --video "$W/silent.mp4" --voice "$SRC" --music "$W/music.mp3" --cues "$CUES" --out "$W/$NAME" || fail "sound pass"
+python3 -c "
+import cv2,numpy as np,sys
+cap=cv2.VideoCapture(sys.argv[1]);T=[]
+for t in np.arange(0.3,62.3,1.0):
+  cap.set(cv2.CAP_PROP_POS_MSEC,t*1000);ok,im=cap.read()
+  if ok: im=cv2.resize(im,(216,384));cv2.putText(im,f'{t:.0f}s',(5,20),0,.6,(0,255,255),2);T.append(im)
+while len(T)%13: T.append(np.zeros_like(T[0]))
+cv2.imwrite(sys.argv[2],np.vstack([np.hstack(T[i:i+13]) for i in range(0,len(T),13)]),[cv2.IMWRITE_JPEG_QUALITY,80])" "$W/$NAME" "$OUT/sheet.jpg" || echo "[join] (no contact sheet: opencv missing)"
+UP="$(python3 tools/drive_upload.py put "$FOLDER" "$W/$NAME" 2>&1 | grep -oE 'file/d/[A-Za-z0-9_-]+' | head -1 | cut -d/ -f3)" || true
+[ -n "$UP" ] || fail "Drive upload"
+python3 - "$W/$NAME" "$UP" "$OUT/result.json" <<'PY'
+import json, re, subprocess, sys
+f, up, out = sys.argv[1:4]
+r = subprocess.run(["ffmpeg", "-i", f, "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr
+d = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f], capture_output=True, text=True).stdout)
+I = re.findall(r"I:\s+(-?[\d.]+) LUFS", r); P = re.findall(r"Peak:\s+(-?[\d.]+) dBFS", r)
+json.dump({"driveId": up, "link": f"https://drive.google.com/file/d/{up}/view", "seconds": round(d, 2), "lufs": float(I[-1]) if I else None, "peak": float(P[-1]) if P else None}, open(out, "w"))
+print(open(out).read())
+PY
