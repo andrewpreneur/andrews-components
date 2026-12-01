@@ -4,10 +4,11 @@
 # Writes OUT_DIR/part_KK.mp4 (silent). Join on one machine with tools/ysa_edit_join.sh.
 set -euo pipefail
 KIT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$KIT"
-ID="$1"; SRC="$(readlink -f "$2")"; K="$3"; N="$4"; OUT="$(mkdir -p "$5" && cd "$5" && pwd)"
+ID="$1"; SRC="$2"; K="$3"; N="$4"; OUT="$(mkdir -p "$5" && cd "$5" && pwd)"
 fail() { echo "[render $K/$N] FAILED: $*" >&2; exit 1; }
 T0=$(date +%s); log() { echo "[render $K/$N +$(( $(date +%s) - T0 ))s] $*"; }
 command -v ffmpeg >/dev/null || fail "ffmpeg missing"
+if [ ! -f "$SRC" ]; then python3 tools/drive_fetch.py "$SRC" "$KIT/source.mp4" >/dev/null || fail "drive_fetch $SRC"; SRC="$KIT/source.mp4"; fi; SRC="$(readlink -f "$SRC")"
 ffprobe -v error "$SRC" >/dev/null || fail "source unreadable: $SRC"
 log "npm ci"; npm ci --no-audit --no-fund --loglevel error >/dev/null 2>&1 || npm install --no-audit --no-fund --loglevel error >/dev/null || fail "npm install"
 node -e "require('playwright')" 2>/dev/null || { log "installing playwright"; npm i --no-save --no-audit --no-fund --loglevel error playwright@1.63.0 >/dev/null || fail "playwright"; }
