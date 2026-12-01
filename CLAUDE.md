@@ -36,3 +36,7 @@ The registry is set in components.json as "@kokonutui".
   wrapping them.
 - Any docs page is available as Markdown, with the full source, by adding
   .md to its URL, e.g. https://kokonutui.com/docs/buttons/particle-button.md
+
+## Superpowers + humanizer (Dec 2026, Andrew)
+- **Superpowers** coding skills (obra/superpowers, MIT, in `.claude/skills/`: brainstorming, writing-plans, executing-plans, test-driven-development, systematic-debugging, verification-before-completion, requesting/receiving-code-review, subagent-driven-development, using-git-worktrees, finishing-a-development-branch …). Use them for coding work. Andrew's rules still win: do the work, only bring him what is risky or truly needs him, no long Q&A before building.
+- **humanizer** (blader/humanizer, MIT): every caption, post, title and on-screen line we write goes through it before anyone sees it.
