@@ -1,0 +1,141 @@
+{
+ "version": 1,
+ "scenes": [
+  {
+   "id": "headline",
+   "kind": "overlay",
+   "use": "Hook at 0 s (and a callback near the end): her headline style.",
+   "props": "{pre?, main, post?, postAt?, strikeAt?, icon?}",
+   "min": 1.5,
+   "max": 4.0
+  },
+  {
+   "id": "pills",
+   "kind": "overlay",
+   "use": "Two short contrasting phrases stamped at the top (A \u2260 B, this not that).",
+   "props": "{items:[{text, at, dark?, icon?}]}",
+   "min": 1.0,
+   "max": 3.0
+  },
+  {
+   "id": "label_slide",
+   "kind": "overlay",
+   "use": "Who/what label: a role, place, product, step name.",
+   "props": "{text, icon?}",
+   "min": 1.0,
+   "max": 2.5
+  },
+  {
+   "id": "big_word",
+   "kind": "overlay",
+   "use": "One key word she stresses, stamped at the top (optionally with a pre-line and rays).",
+   "props": "{word, pre?, preAt?, rays?}",
+   "min": 0.8,
+   "max": 2.0
+  },
+  {
+   "id": "sticky_note",
+   "kind": "overlay",
+   "use": "A reminder / rule / quote she tells herself.",
+   "props": "{kicker?, text}",
+   "min": 0.8,
+   "max": 2.0
+  },
+  {
+   "id": "icon_pop",
+   "kind": "overlay",
+   "use": "A list of things (wins, tools, items) popping in; optional fly away when they are lost.",
+   "props": "{icons:[lucide names], ats?:[s], awayAt?}",
+   "min": 1.0,
+   "max": 3.0
+  },
+  {
+   "id": "crack",
+   "kind": "overlay",
+   "use": "Wreck / break / shatter moment (add a shake in camera.shakes at the same time).",
+   "props": "{x?, y?}",
+   "min": 0.5,
+   "max": 1.0
+  },
+  {
+   "id": "stack_words",
+   "kind": "overlay",
+   "use": "A word she repeats (3 times): stamped bigger each time. Pair with jump-cut zooms.",
+   "props": "{word, ats:[s,s,s]}",
+   "min": 1.0,
+   "max": 2.5
+  },
+  {
+   "id": "glow",
+   "kind": "overlay",
+   "use": "Warm hopeful light for the answer/resolution, optional icon with rays (faith, success).",
+   "props": "{icon?, iconAt?}",
+   "min": 1.0,
+   "max": 3.5
+  },
+  {
+   "id": "word_card",
+   "kind": "full",
+   "use": "Her core line, word by word, full screen (dark or paper). Max ~2.5 s.",
+   "props": "{lines:[{words:[[word, at]], big?}], dark?, strikeAt?}",
+   "min": 1.5,
+   "max": 3.0
+  },
+  {
+   "id": "object_drop",
+   "kind": "full",
+   "use": "Something put on a pedestal / made too important, optionally cracked and taken away.",
+   "props": "{kicker?:[[w,at]], sub?:[[w,at]], icon, label?, word, wordAt, crackAt?, awayAt?, awayWord?}",
+   "min": 3.0,
+   "max": 6.0
+  },
+  {
+   "id": "swap_object",
+   "kind": "full",
+   "use": "Give vs take, before vs after, in vs out: an object slides in then flies out.",
+   "props": "{line1:[[w,at]], line2:[[w,at]], icon, inAt, outAt}",
+   "min": 1.5,
+   "max": 3.0
+  },
+  {
+   "id": "peel_grid",
+   "kind": "full",
+   "use": "Losing everything / stripping away: icons peel off, then a big word and a question.",
+   "props": "{kicker?:[[w,at]], icons:[\u22646], popAt, peelAt, word?, wordAt?, sub?:[[w,at]], question?:[[w,at]]}",
+   "min": 3.0,
+   "max": 5.0
+  },
+  {
+   "id": "blocks_build",
+   "kind": "split",
+   "use": "Building a foundation / steps stacking, an icon on top, up to 2 check pills.",
+   "props": "{kicker?, title?, titleAt?, icon?, blockAts:[3 s], pills?:[{text, at}]}",
+   "min": 3.0,
+   "max": 5.0
+  },
+  {
+   "id": "ring_fill",
+   "kind": "split",
+   "use": "Time / money / energy filling up (a dial), then a check box with a title.",
+   "props": "{kicker?:[[w,at]], heartAt?, label?, ringAt, fill?, checkTitle?:[[w,at]], checkAt?}",
+   "min": 3.0,
+   "max": 6.5
+  },
+  {
+   "id": "check_cards",
+   "kind": "split",
+   "use": "Do / don't list: check cards and a breaking chain, then a question.",
+   "props": "{cards:[{text, at, kind: check|break|x, breakAt?}], question?:[[w,at]]}",
+   "min": 2.5,
+   "max": 4.0
+  },
+  {
+   "id": "end_card",
+   "kind": "full",
+   "use": "Always last (\u22482.5 s after she stops): core line, CTA (her own CTA if she said one, else \"follow for more\"), handle.",
+   "props": "{line1, line2?, cta?, handle?}",
+   "min": 2.0,
+   "max": 3.0
+  }
+ ]
+}

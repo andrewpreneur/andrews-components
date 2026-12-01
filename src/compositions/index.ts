@@ -5,6 +5,7 @@ import Showcase from './Showcase'
 import GsapDemo from './GsapDemo'
 import KokonutDemo from './KokonutDemo'
 import GifterEdit from './gifter/GifterEdit'
+import AutoEdit, { AUTO_DUR } from './auto/AutoEdit'
 
 // clock: true = the composition uses real-time components (Kokonut/motion, canvas, CSS-free rAF loops). The shooter then
 // steps the browser clock 1/fps per frame instead of calling window.render(t).
@@ -13,5 +14,6 @@ export const COMPOSITIONS: Comp[] = [
   { id: 'showcase', title: 'Showcase: every core component', dur: 12, formats: ['16:9', '9:16', '4:5'], Component: Showcase },
   { id: 'kokonut-demo', title: 'Kokonut UI components in a frame (clock mode)', dur: 6, formats: ['16:9', '9:16'], clock: true, Component: KokonutDemo },
   { id: 'gifter-edit', title: 'McKinlee: worship the gifter (full edit on real footage)', dur: 62.3, formats: ['9:16'], bg: '#000', Component: GifterEdit },
+  { id: 'auto-edit', title: 'Auto edit: any real-footage reel from plan.json + the scene library', dur: AUTO_DUR, formats: ['9:16'], bg: '#000', Component: AutoEdit },
   { id: 'gsap-demo', title: 'GSAP timeline seeked per frame', dur: 6, formats: ['16:9', '9:16', '1:1'], Component: GsapDemo },
 ]
