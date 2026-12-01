@@ -16,7 +16,7 @@ const srv = spawn('npx', ['vite', 'preview', '--port', String(port), '--strictPo
 const stop = () => { srv.kill(); try { execSync(`pkill -f "vite preview --port ${port} "`) } catch {} }   // npx AND its vite child (else the port stays taken)
 for (let i = 0; i < 120; i++) { try { const r = await fetch(`http://localhost:${port}/`); if (r.ok) break } catch {} await new Promise(r => setTimeout(r, 250)) }   // wait until it answers (≤30 s)
 const url = `http://localhost:${port}/?comp=${id}&fmt=${encodeURIComponent(fmt)}`
-const settle = async (p, t) => p.evaluate(async t => { window.render(t); await new Promise(r => requestAnimationFrame(() => r())); await Promise.all([...document.images].map(i => i.complete && i.naturalWidth ? i.decode().catch(() => {}) : new Promise(r => { i.onload = i.onerror = r }))); await document.fonts.ready }, t)
+const settle = async (p, t) => p.evaluate(async t => { window.render(t); await new Promise(r => requestAnimationFrame(() => r())); await Promise.all([...document.images].map(i => i.complete ? (i.naturalWidth ? i.decode().catch(() => {}) : null) : new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 15000) }))); await document.fonts.ready }, t)
 const open = async b => { const p = await b.newPage({ viewport: { width: SIZE[0], height: SIZE[1] } }); await p.goto(url); await p.waitForFunction(() => window.READY); await p.evaluate(() => Promise.all(['46px MontL', '46px MontB', '46px MontXB', '46px PlayBI'].map(f => document.fonts.load(f)))); return p }
 try {
   const b = await chromium.launch(); const probe = await open(b); const dur = await probe.evaluate(() => window.DUR)

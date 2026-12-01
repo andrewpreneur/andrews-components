@@ -23,6 +23,10 @@ LO=$(( F0 + 1 > TOT ? TOT : F0 + 1 )); HI=$(( F1 + 2 > TOT ? TOT : F1 + 2 ))
 FR="$(mktemp -d "$KIT/frames.XXXX")"; trap 'rm -rf "$FR"' EXIT
 log "frames $LO..$HI of $TOT (df: $(df -h "$KIT" | tail -1 | awk '{print $4}') free)"
 ffmpeg -v error -i "$SRC" -vf "select='between(n\,$((LO-1))\,$((HI-1)))'" -vsync 0 -q:v 3 -start_number "$LO" "$FR/%04d.jpg" || fail "frame extract"
+# a slice that runs past the footage (end card) asks for frames the video doesn't have: repeat the last real frame,
+# else the page waits for an image that never loads (the Dec 1 hang on the last machine)
+LAST="$(ls "$FR" | sort | tail -1)"; [ -n "$LAST" ] || fail "no frames extracted"
+for ((i=LO; i<=F1+2; i++)); do f="$FR/$(printf %04d "$i").jpg"; [ -f "$f" ] || cp "$FR/$LAST" "$f"; done
 W=$(nproc); [ "$W" -gt 8 ] && W=8
 log "render with $W workers"
 node tools/shoot_edit.mjs "$ID" "$FR" "$OUT/part_$(printf %02d "$K").mp4" --slice "$K/$N" --workers "$W" --nobuild 2>&1 | grep -v "^frame " || true
