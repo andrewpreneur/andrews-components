@@ -1,18 +1,19 @@
 #!/usr/bin/env bash
 # Supercomputer JOIN (one machine). <source.mp4> may be a Drive file id (fetched with DRIVE_UPLOAD_URL/SECRET).
 # Supercomputer JOIN: parts → one video → sound pass → brand's Drive. No improvising:
-#   bash tools/ysa_edit_join.sh <compId> <source.mp4> <PARTS_DIR> "<Drive folder>" "<file name>.mp4" <OUT_DIR>
+#   bash tools/ysa_edit_join.sh <compId> <source.mp4|driveId> <PARTS_DIR> "<Drive folder>" "<file name>.mp4" <OUT_DIR> [expected parts]
 # compId's folder holds cues.json; music = Mixkit 525 (downloaded at run time, never bundled). Needs DRIVE_UPLOAD_URL/SECRET.
 # Writes OUT_DIR/result.json {driveId, link, seconds, lufs, peak} and OUT_DIR/sheet.jpg (one frame a second, to LOOK at).
 set -euo pipefail
 KIT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$KIT"
-ID="$1"; SRC="$2"; PARTS="$(readlink -f "$3")"; FOLDER="$4"; NAME="$5"; OUT="$(mkdir -p "$6" && cd "$6" && pwd)"
+ID="$1"; SRC="$2"; PARTS="$(readlink -f "$3")"; FOLDER="$4"; NAME="$5"; OUT="$(mkdir -p "$6" && cd "$6" && pwd)"; EXPECT="${7:-0}"
 fail() { echo "[join] FAILED: $*" >&2; exit 1; }
 CUES="$(ls src/compositions/*/cues.json | head -1)"; [ "$ID" = "gifter-edit" ] && CUES=src/compositions/gifter/cues.json
 W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT
 if [ ! -f "$SRC" ]; then python3 tools/drive_fetch.py "$SRC" "$W/source.mp4" >/dev/null || fail "drive_fetch $SRC"; SRC="$W/source.mp4"; fi; SRC="$(readlink -f "$SRC")"
 find "$PARTS" -name 'part_*.mp4' -printf '%f %p\n' | sort | cut -d' ' -f2- | awk '{print "file \x27"$0"\x27"}' > "$W/list.txt"
-[ -s "$W/list.txt" ] || fail "no parts in $PARTS"; echo "[join] $(wc -l < "$W/list.txt") parts"
+[ -s "$W/list.txt" ] || fail "no parts in $PARTS"; NP=$(wc -l < "$W/list.txt"); echo "[join] $NP parts"
+[ "$EXPECT" = 0 ] || [ "$NP" = "$EXPECT" ] || fail "expected $EXPECT parts, found $NP: $(find "$PARTS" -name 'part_*.mp4' -printf '%f ')"
 ffmpeg -v error -y -f concat -safe 0 -i "$W/list.txt" -c copy "$W/silent.mp4" || fail "concat"
 curl -sSLf -o "$W/music.mp3" "https://assets.mixkit.co/music/525/525.mp3" || fail "music download"
 python3 tools/edit_mix.py --video "$W/silent.mp4" --voice "$SRC" --music "$W/music.mp3" --cues "$CUES" --out "$W/$NAME" || fail "sound pass"

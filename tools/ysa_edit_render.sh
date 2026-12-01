@@ -25,4 +25,5 @@ W=$(nproc); [ "$W" -gt 8 ] && W=8
 log "render with $W workers"
 node tools/shoot_edit.mjs "$ID" "$FR" "$OUT/part_$(printf %02d "$K").mp4" --slice "$K/$N" --workers "$W" --nobuild 2>&1 | grep -v "^frame " || true
 [ -s "$OUT/part_$(printf %02d "$K").mp4" ] || fail "no part written"
+[ "$K" = 1 ] && [ -f "${KIT_TAR:-}" ] && cp "$KIT_TAR" "$OUT/kit.tar.gz"   # the join only sees machine outputs: hand it the kit
 log "done $(du -h "$OUT/part_$(printf %02d "$K").mp4" | cut -f1)"
