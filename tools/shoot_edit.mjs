@@ -7,7 +7,7 @@ import { mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url); const { chromium } = require('playwright')
 const args = process.argv.slice(2); const flag = (k, d) => { const i = args.indexOf(k); if (i < 0) return d; const v = args[i + 1]; args.splice(i, 2); return v }
-const fmt = flag('--fmt', '9:16'), fps = +flag('--fps', 30), workers = +flag('--workers', 4), from = flag('--from', null), to = flag('--to', null), stills = flag('--stills', null), port = +flag('--port', 4181), slice = flag('--slice', null), nobuild = args.includes('--nobuild')
+const fmt = flag('--fmt', '9:16'), fps = +flag('--fps', 30), workers = +flag('--workers', 4), from = flag('--from', null), to = flag('--to', null), stills = flag('--stills', null), port = +flag('--port', 4181), slice = flag('--slice', null), nobuild = args.includes('--nobuild'), rangeOnly = args.includes('--range')
 const [id, frames, out] = args.filter(a => !a.startsWith('--'))
 const SIZE = { '16:9': [1920, 1080], '9:16': [1080, 1920], '4:5': [1080, 1350], '1:1': [1080, 1080] }[fmt]
 if (!nobuild) execSync('npx vite build --logLevel error', { stdio: 'inherit' })
@@ -22,6 +22,7 @@ try {
   await probe.close()
   let f0 = Math.round((from ? +from : 0) * fps), f1 = Math.round((to ? +to : dur) * fps)
   if (slice) { const [k, n] = slice.split('/').map(Number); const tot = f1 - f0, per = Math.ceil(tot / n); const a = f0 + (k - 1) * per; f1 = Math.min(f1, a + per); f0 = a }   // --slice K/N (1-based): this machine's share
+  if (rangeOnly) { console.log(`RANGE ${f0} ${f1}`); await b.close(); srv.kill(); process.exit(0) }
   const N = f1 - f0, q = Math.ceil(N / workers)
   const parts = []; const tmp = `${out}.parts`; mkdirSync(tmp, { recursive: true }); const t0 = Date.now()
   await Promise.all([...Array(workers)].map(async (_, k) => {

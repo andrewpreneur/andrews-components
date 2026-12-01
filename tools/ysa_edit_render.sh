@@ -13,10 +13,16 @@ ffprobe -v error "$SRC" >/dev/null || fail "source unreadable: $SRC"
 log "npm ci"; npm ci --no-audit --no-fund --loglevel error >/dev/null 2>&1 || npm install --no-audit --no-fund --loglevel error >/dev/null || fail "npm install"
 node -e "require('playwright')" 2>/dev/null || { log "installing playwright"; npm i --no-save --no-audit --no-fund --loglevel error playwright@1.63.0 >/dev/null || fail "playwright"; }
 node -e "require('playwright').chromium.launch().then(b=>b.close())" 2>/dev/null || { log "installing chromium"; npx playwright install chromium >/dev/null 2>&1 || npx playwright install --with-deps chromium >/dev/null 2>&1 || fail "chromium"; }
-FR="$(mktemp -d /dev/shm/frames.XXXX 2>/dev/null || mktemp -d)"; trap 'rm -rf "$FR"' EXIT
-log "frames"; ffmpeg -v error -i "$SRC" -q:v 3 "$FR/%04d.jpg" || fail "frame extract"
+# only THIS slice's frames (whole video = ~330 MB of JPEGs; machines have little disk / tiny /dev/shm)
+R="$(node tools/shoot_edit.mjs "$ID" "$KIT" /tmp/x.mp4 --slice "$K/$N" --range 2>/dev/null | grep '^RANGE' | tail -1)"; [ -n "$R" ] || fail "range"
+F0=$(echo "$R" | cut -d' ' -f2); F1=$(echo "$R" | cut -d' ' -f3)
+TOT=$(ffprobe -v error -select_streams v:0 -count_packets -show_entries stream=nb_read_packets -of csv=p=0 "$SRC")
+LO=$(( F0 + 1 > TOT ? TOT : F0 + 1 )); HI=$(( F1 + 2 > TOT ? TOT : F1 + 2 ))
+FR="$(mktemp -d "$KIT/frames.XXXX")"; trap 'rm -rf "$FR"' EXIT
+log "frames $LO..$HI of $TOT (df: $(df -h "$KIT" | tail -1 | awk '{print $4}') free)"
+ffmpeg -v error -i "$SRC" -vf "select='between(n\,$((LO-1))\,$((HI-1)))'" -vsync 0 -q:v 3 -start_number "$LO" "$FR/%04d.jpg" || fail "frame extract"
 W=$(nproc); [ "$W" -gt 8 ] && W=8
 log "render with $W workers"
-node tools/shoot_edit.mjs "$ID" "$FR" "$OUT/part_$(printf %02d "$K").mp4" --slice "$K/$N" --workers "$W" 2>&1 | grep -v "^frame " || true
+node tools/shoot_edit.mjs "$ID" "$FR" "$OUT/part_$(printf %02d "$K").mp4" --slice "$K/$N" --workers "$W" --nobuild 2>&1 | grep -v "^frame " || true
 [ -s "$OUT/part_$(printf %02d "$K").mp4" ] || fail "no part written"
 log "done $(du -h "$OUT/part_$(printf %02d "$K").mp4" | cut -f1)"
