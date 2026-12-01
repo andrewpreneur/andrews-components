@@ -10,7 +10,12 @@ ID="$1"; SRC="$2"; PARTS="$(readlink -f "$3")"; FOLDER="$4"; NAME="$5"; OUT="$(m
 fail() { echo "[join] FAILED: $*" >&2; exit 1; }
 
 W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT
-if [ ! -f "$SRC" ]; then python3 tools/drive_fetch.py "$SRC" "$W/source.mp4" >/dev/null || fail "drive_fetch $SRC"; SRC="$W/source.mp4"; fi; SRC="$(readlink -f "$SRC")"
+# the source: a path, else the copy the machine was handed ($IN_DIR/source.mp4), else the share link, else the Drive script
+if [ ! -f "$SRC" ]; then
+  if [ -n "${IN_DIR:-}" ] && ffprobe -v error "$IN_DIR/source.mp4" >/dev/null 2>&1; then SRC="$IN_DIR/source.mp4"
+  elif [ -n "${DRIVE_UPLOAD_URL:-}" ]; then python3 tools/drive_fetch.py "$SRC" "$W/source.mp4" >/dev/null || fail "drive_fetch $SRC"; SRC="$W/source.mp4"
+  else curl -sSL -m 600 -o "$W/source.mp4" "https://drive.usercontent.google.com/download?id=$SRC&export=download&confirm=t" && ffprobe -v error "$W/source.mp4" >/dev/null 2>&1 || fail "source $SRC: no Drive access on this machine (DRIVE_UPLOAD_URL not set) and the share link didn't download"; SRC="$W/source.mp4"; fi
+fi; SRC="$(readlink -f "$SRC")"
 CUES=src/compositions/gifter/cues.json
 if [ -n "$CUESARG" ]; then CUES="$(readlink -f "$CUESARG")"; [ -f "$CUES" ] || CUES="$(find "$PARTS" -name "$(basename "$CUESARG")" | head -1)"; [ -f "$CUES" ] || fail "cues not found: $CUESARG"; fi
 # a plan.json carrying its own "cues" (from the planner) works as the cues file
