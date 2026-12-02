@@ -1,0 +1,289 @@
+{
+ "id": "neon-ad",
+ "name": "Neon ad",
+ "about": "Dense, high-production course/product ad look (the 'AI Creator Course' reference): black canvas, one violet→magenta→orange gradient on the key word, rims, lines and charts; full-screen working product miniatures about half the time; big white captions with the stressed word in the gradient.",
+ "reference": "docs/neon-ad.md",
+ "palette": {
+  "bg": "#000000",
+  "bg2": "#07070B",
+  "violet": "#7B5CFF",
+  "magenta": "#E255C8",
+  "orange": "#FF8A4C",
+  "grey": "#9A9AA6",
+  "white": "#FFFFFF",
+  "card": "rgba(18,18,24,0.85)"
+ },
+ "fonts": [
+  {
+   "family": "NeonInter",
+   "file": "/fonts/InterVariable-opsz-wght-latin.woff2",
+   "format": "woff2"
+  }
+ ],
+ "captions": {
+  "look": "gradient-word",
+  "size": 130,
+  "weight": 600,
+  "tracking": "-0.03em",
+  "max": 3,
+  "y": 0.5
+ },
+ "camera": {
+  "mode": "face-lock",
+  "eyesY": 0.33,
+  "sizes": [
+   1.06,
+   1.18
+  ],
+  "alternate": "sentence",
+  "push": 0,
+  "pushMax": 0
+ },
+ "grade": {
+  "filter": "saturate(0.95) contrast(1.08) brightness(0.92)",
+  "vignette": 0.45
+ },
+ "density": {
+  "secondsPerGraphic": 2.5,
+  "maxFull": 99,
+  "maxFullShare": 0.55
+ },
+ "planner": "STYLE neon-ad (dense ad, product UI first). A new visual every 1.5-3 s; full-screen UI ~45-55% of the runtime; speaker shots (with big gradient-word captions) mostly at sentence starts. Every graphic is a working MINIATURE of the exact thing said (product UI, numbers, lists), never a decorative word. One gradient, one font, black canvas; only grey and white besides.\n- emph: list the ONE stressed word of each 1-3 word caption phrase (the payoff: 'me', 'subscriptions', 'stocks'); it turns gradient.\n- prompt_bar when he tells an AI/agent/tool to do something; cut_strip for cutting/removing; timeline_lanes for organising an edit.\n- particle_number for a big proof number, ring_counter for a duration/small count, price_strike for a price drop or free vs paid, stat_card for growth/results.\n- node_graph for any automation or workflow; ai_dashboard for a whole system/business; comment_stack for objections or what people say.\n- gradient_headline for one big word/event; framed_speaker for emphasis on him (who he is, a promise); split (any graphic on top, him below an arc of light) when he explains a graphic and should stay on screen; cta_pill over the speaker for the call to action.\n- Hard cuts between scenes on the beat; never two graphics at once. Captions hide under full screens (not under framed_speaker). No AI talking head of the person.",
+ "scenes": [
+  {
+   "id": "prompt_bar",
+   "kind": "full",
+   "use": "He tells an AI/agent/tool to do something: the prompt types his instruction, then the video runs past as a filmstrip and tool chips tick.",
+   "props": "{text, chips?:[<=5 tool names]}",
+   "min": 2.5,
+   "max": 5,
+   "sfx": "keyboard ticks while typing, click on send, tick per chip",
+   "example": {
+    "text": "Edit my new ad.",
+    "chips": [
+     "Transcribe",
+     "Cut",
+     "Grade",
+     "Graphics",
+     "Sound"
+    ]
+   }
+  },
+  {
+   "id": "cut_strip",
+   "kind": "full",
+   "use": "Cutting/trimming/removing (mistakes, silences, filler): tilted filmstrip + waveform, red chunks cut out, a clock counts the runtime down.",
+   "props": "{title:{line, word}, clockFrom?: s, clockTo?: s}",
+   "min": 2,
+   "max": 4.5,
+   "sfx": "snip per cut, soft ticking clock",
+   "example": {
+    "title": {
+     "line": "Remove the",
+     "word": "silences"
+    },
+    "clockFrom": 286,
+    "clockTo": 153
+   }
+  },
+  {
+   "id": "timeline_lanes",
+   "kind": "full",
+   "use": "Organising footage/graphics/voice/music, 'every part of the edit': perspective timeline lanes filling in.",
+   "props": "{title:{line, word}, lanes?:[str], clock?}",
+   "min": 2,
+   "max": 4.5,
+   "sfx": "whoosh per lane",
+   "example": {
+    "title": {
+     "line": "Every",
+     "word": "graphic"
+    },
+    "clock": "2:33"
+   }
+  },
+  {
+   "id": "ring_counter",
+   "kind": "full",
+   "use": "A duration or small count (under 30 minutes, 5 steps): number counting up inside a gradient ring.",
+   "props": "{to, from?, unit, headline?:{kicker?, line?, word?}}",
+   "min": 1.8,
+   "max": 3.5,
+   "sfx": "riser into the end value",
+   "example": {
+    "to": 30,
+    "unit": "MIN",
+    "headline": {
+     "line": "Set it up in"
+    }
+   }
+  },
+  {
+   "id": "particle_number",
+   "kind": "full",
+   "use": "A big proof number (subscribers, students, views): gradient dust assembling the number, grey label below.",
+   "props": "{text: '600K+', label}",
+   "min": 1.8,
+   "max": 3.5,
+   "sfx": "shimmer as it assembles",
+   "example": {
+    "text": "600K+",
+    "label": "Subscribers"
+   }
+  },
+  {
+   "id": "price_strike",
+   "kind": "full",
+   "use": "A price or cost that drops (or something free vs paid): old price struck through, new price scrambles in.",
+   "props": "{from: '$100', to: '$10', label?, headline?}",
+   "min": 1.8,
+   "max": 3.5,
+   "sfx": "swipe on the strike, ticks on the scramble",
+   "example": {
+    "from": "$100",
+    "to": "$10",
+    "label": "in AI credits"
+   }
+  },
+  {
+   "id": "node_graph",
+   "kind": "full",
+   "use": "An automation/workflow (trigger → agent → steps → result): cards wired by gradient lines, result card pops with a check.",
+   "props": "{headline?:{line, word}, trigger, agent, outputs:[3 short], result?}",
+   "min": 2.5,
+   "max": 5,
+   "sfx": "pop per card, chime on the result",
+   "example": {
+    "headline": {
+     "line": "Plan. Script.",
+     "word": "Create"
+    },
+    "trigger": "Trigger",
+    "agent": "AI agent",
+    "outputs": [
+     "Plan",
+     "Script",
+     "Create"
+    ],
+    "result": "10 step workflow"
+   }
+  },
+  {
+   "id": "stat_card",
+   "kind": "full",
+   "use": "Growth/results (followers, views, revenue): a count rolling up over a rising gradient chart + optional revenue card.",
+   "props": "{headline?, count:{from, to, label, prefix?}, revenue?:{to, label, prefix?, decimals?}, decimals?}",
+   "min": 2.2,
+   "max": 4.5,
+   "sfx": "ticker while counting, cash pop on revenue",
+   "example": {
+    "count": {
+     "from": 12400,
+     "to": 248000,
+     "label": "Followers"
+    },
+    "revenue": {
+     "to": 17324,
+     "label": "Revenue this month"
+    }
+   }
+  },
+  {
+   "id": "comment_stack",
+   "kind": "full",
+   "use": "Objections, what people say, 'everyone thinks…': comments fan in, the front one types.",
+   "props": "{comments:[{user, text}] (<=4), typing:{user, text}, headline?}",
+   "min": 2.2,
+   "max": 4.5,
+   "sfx": "pop per comment, typing ticks",
+   "example": {
+    "comments": [
+     {
+      "user": "@mike_r_edits",
+      "text": "You can always tell it's AI."
+     },
+     {
+      "user": "@j.creates",
+      "text": "AI videos all look the same."
+     }
+    ],
+    "typing": {
+     "user": "@you",
+     "text": "All AI content is slop"
+    }
+   }
+  },
+  {
+   "id": "ai_dashboard",
+   "kind": "full",
+   "use": "A whole business/system run with AI (content, editing, marketing, sales): four working cards around a glowing hub.",
+   "props": "{headline?:{kicker?, word}, hub?, cards?:[{title, icon, kind: thumbs|bars|chart|list, items?:[<=4 short lines for list]}] x4}",
+   "min": 2.5,
+   "max": 5,
+   "sfx": "whoosh in, soft ticks as cards work",
+   "example": {}
+  },
+  {
+   "id": "gradient_headline",
+   "kind": "full",
+   "use": "A single big idea/event word (Cyber Monday, better/faster/easier): huge gradient word on black with a star drift; reflect for a big event.",
+   "props": "{kicker?, line?, word, reflect?, size?}",
+   "min": 1.2,
+   "max": 3,
+   "sfx": "impact on a",
+   "example": {
+    "kicker": "This",
+    "word": "Cyber Monday",
+    "reflect": true
+   }
+  },
+  {
+   "id": "split",
+   "kind": "split",
+   "use": "Graphic in the top half + the speaker below a curved arc of light: when he explains a graphic and his face should stay on.",
+   "props": "{show: scene id, props: that scene's props}",
+   "min": 2.5,
+   "max": 5,
+   "sfx": "whoosh on a",
+   "example": {
+    "show": "node_graph",
+    "props": {
+     "trigger": "GitHub repo",
+     "agent": "Claude Code",
+     "outputs": [
+      "Scan",
+      "Buy",
+      "Sell"
+     ],
+     "result": "+$1.05"
+    }
+   }
+  },
+  {
+   "id": "framed_speaker",
+   "kind": "full",
+   "use": "Emphasis on him (who he is, a promise): the speaker shrinks into a glowing gradient frame on black; captions stay on.",
+   "props": "{pill?, pillAt?}",
+   "min": 1.5,
+   "max": 3.5,
+   "sfx": "soft riser",
+   "example": {
+    "pill": "AI-powered editing"
+   },
+   "keepCaps": true
+  },
+  {
+   "id": "cta_pill",
+   "kind": "overlay",
+   "use": "The call to action over the speaker: a gradient pill button (Enroll today →, Link in bio →) that presses once.",
+   "props": "{text, icon?, pressAt?}",
+   "min": 1.5,
+   "max": 3.5,
+   "sfx": "click on pressAt",
+   "example": {
+    "text": "Link in bio"
+   },
+   "hideCaps": true
+  }
+ ]
+}

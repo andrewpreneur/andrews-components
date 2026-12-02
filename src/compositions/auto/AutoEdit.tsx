@@ -2,15 +2,19 @@
 // content-hq editplan.ts, or by hand) and assembles scenes from the SCENE LIBRARY (src/video/scenes) over the footage:
 // face-anchored camera keys + shakes, her captions (hidden during full-screen scenes), split screens, end card.
 // Render: put the plan at src/compositions/auto/plan.json, then tools/shoot_edit.mjs auto-edit <frames> out.mp4
+// plan.style = a style family id (src/video/families/<id>): the whole video then uses ONLY that family's scenes, captions
+// and camera (FamilyEdit). No style = the original scene library below.
 import { useTime } from '@/video/time'
 import * as M from '@/video/motion'
 import { faceAt, makeCamera, shakeAt, Footage, BrandCaptions, type W, type CamKey } from '@/video/components/edit'
 import { SCENE_BY_ID, ThemeCtx, FootageCtx, DEFAULT_THEME, type Theme } from '@/video/scenes'
 import { SHOW_FONTS } from '@/video/scenes/showreel'
 import plan from './plan.json'
+import { FAMILIES } from '@/video/families'
+import { FamilyEdit, type FamilyPlan } from '@/video/families/engine'
 
 type Scene = { id: string; a: number; b: number; props?: any }
-export type Plan = { fps?: number; dur: number; frames: { base?: string; count: number }; videoEnd?: number
+export type Plan = { style?: string; fps?: number; dur: number; frames: { base?: string; count: number }; videoEnd?: number
   theme?: { colors?: Partial<Theme['colors']>; fontFiles?: Partial<Record<'light' | 'bold' | 'xb' | 'display', string>> }
   caption?: { size?: number; emphSize?: number; upperEmph?: boolean; max?: number; y?: number }
   words: W[]; face: number[][]; emph?: string[]; camera?: CamKey[]; shakes?: number[][]; hideCaptions?: number[][]; scenes: Scene[]
@@ -48,7 +52,15 @@ function roomR(t: number, headTop: number) {
   return 1
 }
 
+const FAM = P.style ? FAMILIES[P.style] : undefined
+if (P.style && !FAM) console.warn(`plan.style ${P.style}: no such family (have ${Object.keys(FAMILIES).join(', ')})`)
+
 export default function AutoEdit() {
+  if (FAM) return <FamilyEdit plan={P as unknown as FamilyPlan} fam={FAM} />
+  return <LibraryEdit />
+}
+
+function LibraryEdit() {
   const t = useTime(); const ft = Math.min(t, END)
   const face = faceAt(P.face, ft); const k = splitK(t); const full = FULL.some(s => t >= s.a + 0.35 && t < s.b - 0.25)
   const sh = shakeAt(SHAKES, t); const cs = camAt(t) * (1 - 0.06 * k); const shk = full ? { x: 0, y: 0 } : sh

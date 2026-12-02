@@ -19,7 +19,7 @@ fi; SRC="$(readlink -f "$SRC")"
 CUES=src/compositions/gifter/cues.json
 if [ -n "$CUESARG" ]; then CUES="$(readlink -f "$CUESARG")"; [ -f "$CUES" ] || CUES="$(find "$PARTS" -name "$(basename "$CUESARG")" | head -1)"; [ -f "$CUES" ] || fail "cues not found: $CUESARG"; fi
 # a plan.json carrying its own "cues" (from the planner) works as the cues file
-python3 -c "import json,sys;d=json.load(open(sys.argv[1]));json.dump(d['cues'] if isinstance(d,dict) else d,open(sys.argv[2],'w'))" "$CUES" "$W/cues.json" || fail "cues unreadable"; CUES="$W/cues.json"
+python3 -c "import json,sys;d=json.load(open(sys.argv[1]));json.dump(d.get('cues', []) if isinstance(d,dict) else d,open(sys.argv[2],'w'))" "$CUES" "$W/cues.json" || fail "cues unreadable"; CUES="$W/cues.json"
 find "$PARTS" -name 'part_*.mp4' -printf '%f %p\n' | sort | cut -d' ' -f2- | awk '{print "file \x27"$0"\x27"}' > "$W/list.txt"
 [ -s "$W/list.txt" ] || fail "no parts in $PARTS"; NP=$(wc -l < "$W/list.txt"); echo "[join] $NP parts"
 [ "$EXPECT" = 0 ] || [ "$NP" = "$EXPECT" ] || fail "expected $EXPECT parts, found $NP: $(find "$PARTS" -name 'part_*.mp4' -printf '%f ')"

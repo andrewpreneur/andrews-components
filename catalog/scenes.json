@@ -1,8 +1,61 @@
 {
- "version": 2,
+ "version": 3,
+ "note": "plan.style = a family id → use ONLY scenes with that family (and that family's planner text). No style = family \"library\".",
+ "families": [
+  {
+   "id": "concept-panels",
+   "name": "Concept panels",
+   "about": "Calm, premium explainer look from the 'trial reel variance' stage talk: smoked amber glass panels across the torso that diagram the sentence, a cream/amber idea stage for at most two full-screen moments, a white bold hook label, small tight captions that build word by word. One visual system for the whole video.",
+   "captions": "tight-build",
+   "density": {
+    "secondsPerGraphic": 8,
+    "maxFull": 2,
+    "maxFullShare": 0.3
+   },
+   "planner": "STYLE concept-panels (calm, premium, one visual system). Every graphic is a DIAGRAM of the sentence (an object, a number, a list, a before/after, a setting); a sentence with nothing to show gets captions only.\n- hook_label at a=0 for 3-7 s: the video's promise in 2 short UPPERCASE lines ending with a colon (\"ONE VIRAL REEL, / POSTED 500 TIMES:\").\n- phone_card when he names a thing and its versions/attributes: pills appear on the words that name them (first pill = what it is, others = what changed, an amber ✓ pill for the result). shape window for apps, repos, tools.\n- variation_grid for 'test it / many versions / pick the best' (winnerAt = when he says which won).\n- settings_panel when he talks about a setting or a knob (colour, zoom, speed): picks = [[t, dotIndex]] on the words.\n- counter_panel for any number that grows (followers, versions, money): steps = the numbers he says; grid false for money.\n- matrix_table for a list of levers/options against versions or a checklist; ticks [[row, col, t]] on the words; mixAt for 'mix and match'. Use it inside idea_stage.\n- idea_stage (full screen) holds ONE of the above centred for the single biggest idea; at most 2 per video, together at most 30% of the runtime.\nDensity: about 1 graphic per 8 s; each holds 4-10 s and animates its own state; never two at once (leave >= 0.2 s between); never over the face (panels sit under the chin automatically). Captions hide under panels and full screens on their own. No shakes, whips, stickers, emojis or other colours.",
+   "scenes": [
+    "hook_label",
+    "phone_card",
+    "variation_grid",
+    "settings_panel",
+    "matrix_table",
+    "counter_panel",
+    "idea_stage"
+   ]
+  },
+  {
+   "id": "neon-ad",
+   "name": "Neon ad",
+   "about": "Dense, high-production course/product ad look (the 'AI Creator Course' reference): black canvas, one violet→magenta→orange gradient on the key word, rims, lines and charts; full-screen working product miniatures about half the time; big white captions with the stressed word in the gradient.",
+   "captions": "gradient-word",
+   "density": {
+    "secondsPerGraphic": 2.5,
+    "maxFull": 99,
+    "maxFullShare": 0.55
+   },
+   "planner": "STYLE neon-ad (dense ad, product UI first). A new visual every 1.5-3 s; full-screen UI ~45-55% of the runtime; speaker shots (with big gradient-word captions) mostly at sentence starts. Every graphic is a working MINIATURE of the exact thing said (product UI, numbers, lists), never a decorative word. One gradient, one font, black canvas; only grey and white besides.\n- emph: list the ONE stressed word of each 1-3 word caption phrase (the payoff: 'me', 'subscriptions', 'stocks'); it turns gradient.\n- prompt_bar when he tells an AI/agent/tool to do something; cut_strip for cutting/removing; timeline_lanes for organising an edit.\n- particle_number for a big proof number, ring_counter for a duration/small count, price_strike for a price drop or free vs paid, stat_card for growth/results.\n- node_graph for any automation or workflow; ai_dashboard for a whole system/business; comment_stack for objections or what people say.\n- gradient_headline for one big word/event; framed_speaker for emphasis on him (who he is, a promise); split (any graphic on top, him below an arc of light) when he explains a graphic and should stay on screen; cta_pill over the speaker for the call to action.\n- Hard cuts between scenes on the beat; never two graphics at once. Captions hide under full screens (not under framed_speaker). No AI talking head of the person.",
+   "scenes": [
+    "prompt_bar",
+    "cut_strip",
+    "timeline_lanes",
+    "ring_counter",
+    "particle_number",
+    "price_strike",
+    "node_graph",
+    "stat_card",
+    "comment_stack",
+    "ai_dashboard",
+    "gradient_headline",
+    "split",
+    "framed_speaker",
+    "cta_pill"
+   ]
+  }
+ ],
  "scenes": [
   {
    "id": "headline",
+   "family": "library",
    "kind": "overlay",
    "use": "Hook at 0 s (and a callback near the end): her headline style.",
    "props": "{pre?, main, post?, postAt?, strikeAt?, icon?}",
@@ -11,6 +64,7 @@
   },
   {
    "id": "pills",
+   "family": "library",
    "kind": "overlay",
    "use": "Two short contrasting phrases stamped at the top (A ≠ B, this not that).",
    "props": "{items:[{text, at, dark?, icon?}]}",
@@ -19,6 +73,7 @@
   },
   {
    "id": "label_slide",
+   "family": "library",
    "kind": "overlay",
    "use": "Who/what label: a role, place, product, step name.",
    "props": "{text, icon?}",
@@ -27,6 +82,7 @@
   },
   {
    "id": "big_word",
+   "family": "library",
    "kind": "overlay",
    "use": "One key word she stresses, stamped at the top (optionally with a pre-line and rays).",
    "props": "{word, pre?, preAt?, rays?}",
@@ -35,6 +91,7 @@
   },
   {
    "id": "sticky_note",
+   "family": "library",
    "kind": "overlay",
    "use": "A reminder / rule / quote she tells herself.",
    "props": "{kicker?, text}",
@@ -43,6 +100,7 @@
   },
   {
    "id": "icon_pop",
+   "family": "library",
    "kind": "overlay",
    "use": "A list of things (wins, tools, items) popping in; optional fly away when they are lost.",
    "props": "{icons:[lucide names], ats?:[s], awayAt?}",
@@ -51,6 +109,7 @@
   },
   {
    "id": "crack",
+   "family": "library",
    "kind": "overlay",
    "use": "Wreck / break / shatter moment (add a shake in camera.shakes at the same time).",
    "props": "{x?, y?}",
@@ -59,6 +118,7 @@
   },
   {
    "id": "stack_words",
+   "family": "library",
    "kind": "overlay",
    "use": "A word she repeats (3 times): stamped bigger each time. Pair with jump-cut zooms.",
    "props": "{word, ats:[s,s,s]}",
@@ -67,6 +127,7 @@
   },
   {
    "id": "glow",
+   "family": "library",
    "kind": "overlay",
    "use": "Warm hopeful light for the answer/resolution, optional icon with rays (faith, success).",
    "props": "{icon?, iconAt?}",
@@ -75,6 +136,7 @@
   },
   {
    "id": "word_card",
+   "family": "library",
    "kind": "full",
    "use": "Her core line, word by word, full screen (dark or paper). Max ~2.5 s.",
    "props": "{lines:[{words:[[word, at]], big?}], dark?, strikeAt?}",
@@ -83,6 +145,7 @@
   },
   {
    "id": "object_drop",
+   "family": "library",
    "kind": "full",
    "use": "Something put on a pedestal / made too important, optionally cracked and taken away.",
    "props": "{kicker?:[[w,at]], sub?:[[w,at]], icon, label?, word, wordAt, crackAt?, awayAt?, awayWord?}",
@@ -91,6 +154,7 @@
   },
   {
    "id": "swap_object",
+   "family": "library",
    "kind": "full",
    "use": "Give vs take, before vs after, in vs out: an object slides in then flies out.",
    "props": "{line1:[[w,at]], line2:[[w,at]], icon, inAt, outAt}",
@@ -99,6 +163,7 @@
   },
   {
    "id": "peel_grid",
+   "family": "library",
    "kind": "full",
    "use": "Losing everything / stripping away: icons peel off, then a big word and a question.",
    "props": "{kicker?:[[w,at]], icons:[≤6], popAt, peelAt, word?, wordAt?, sub?:[[w,at]], question?:[[w,at]]}",
@@ -107,6 +172,7 @@
   },
   {
    "id": "blocks_build",
+   "family": "library",
    "kind": "split",
    "use": "Building a foundation / steps stacking, an icon on top, up to 2 check pills.",
    "props": "{kicker?, title?, titleAt?, icon?, blockAts:[3 s], pills?:[{text, at}]}",
@@ -115,6 +181,7 @@
   },
   {
    "id": "ring_fill",
+   "family": "library",
    "kind": "split",
    "use": "Time / money / energy filling up (a dial), then a check box with a title.",
    "props": "{kicker?:[[w,at]], heartAt?, label?, ringAt, fill?, checkTitle?:[[w,at]], checkAt?}",
@@ -123,6 +190,7 @@
   },
   {
    "id": "check_cards",
+   "family": "library",
    "kind": "split",
    "use": "Do / don't list: check cards and a breaking chain, then a question.",
    "props": "{cards:[{text, at, kind: check|break|x, breakAt?}], question?:[[w,at]]}",
@@ -131,6 +199,7 @@
   },
   {
    "id": "comment_hook",
+   "family": "library",
    "kind": "overlay",
    "use": "HOOK at a=0 when the video answers a question, doubt or complaint: a viewer comment card (text = the comment in a viewer's words, ≤70 chars, may end with one emoji; reply = his short answer). Lasts until the first flash_whip.",
    "props": "{text, reply?, user?}",
@@ -141,6 +210,7 @@
   },
   {
    "id": "flash_whip",
+   "family": "library",
    "kind": "overlay",
    "use": "TRANSITION (0.43 s): x-ray negative flash + blurred whip through black. Use right after comment_hook, before a big reveal or between two ideas; mode black = blur push, grey = 2-frame grain blink.",
    "props": "{mode?: xray|black|grey}",
@@ -151,6 +221,7 @@
   },
   {
    "id": "depth_word",
+   "family": "library",
    "kind": "overlay",
    "use": "THE key word of a line as a giant word BEHIND his head (depth). pre = the words before it (2-5), word = the payoff word. At least once per reel.",
    "props": "{pre?, preAt?, word, wordAt, accent?}",
@@ -162,6 +233,7 @@
   },
   {
    "id": "type_stack",
+   "family": "library",
    "kind": "overlay",
    "use": "A punchline as mixed type: small light line + script accent word + one huge heavy word (e.g. \"You're not\" / \"competing on\" / \"price\"). circleAt draws a hand-drawn circle round the big word (contrast, the real answer).",
    "props": "{small?, smallAt?, script?, scriptAt?, big, bigAt, circleAt?, accent?}",
@@ -172,6 +244,7 @@
   },
   {
    "id": "pixel_word",
+   "family": "library",
    "kind": "overlay",
    "use": "Fast list of 2-5 single words said in a row (Why · hours · on · work): pixel font, each swaps in place as said. Techy / numbers / AI topics.",
    "props": "{words:[[word, at]], accent?}",
@@ -182,6 +255,7 @@
   },
   {
    "id": "glass_stack",
+   "family": "library",
    "kind": "overlay",
    "use": "A short answer or reframe (≤7 words, e.g. \"they care what it fixes\") on tilted frosted-glass cards with an accent bloom; mark = ?, !, a number or emoji-free symbol on the back card (or icon). The footage shrinks to the bottom. At least once per reel.",
    "props": "{words:[[word, at]], mark?, icon?, tag?, accent?}",
@@ -193,6 +267,7 @@
   },
   {
    "id": "orb_streak",
+   "family": "library",
    "kind": "overlay",
    "use": "TRANSITION (0.5 s): a glowing orb with a comet tail crosses below his face and whips into the next scene. Use before a full-screen scene or the end card.",
    "props": "{color?}",
@@ -203,6 +278,7 @@
   },
   {
    "id": "orbit_chips",
+   "family": "library",
    "kind": "full",
    "use": "A list of 3-8 things (tasks, tools, problems, features) as glass chips orbiting a glowing sphere; line = the sentence that introduces them. tag = high|medium|low or a 1-word label.",
    "props": "{line?:[[w,at]], chips:[{text, at, tag?}], accent?}",
@@ -212,6 +288,7 @@
   },
   {
    "id": "burst_word",
+   "family": "library",
    "kind": "full",
    "use": "A short line said slowly for weight (Focus on what matters): squares burst on black, words swap one at a time; flash = a 1-3 word white card after the last word.",
    "props": "{words:[[word, at]], flash?, accent?}",
@@ -221,11 +298,234 @@
   },
   {
    "id": "end_card",
+   "family": "library",
    "kind": "full",
    "use": "Always last (≈2.5 s after she stops): core line, CTA (her own CTA if she said one, else \"follow for more\"), handle.",
    "props": "{line1, line2?, cta?, handle?}",
    "min": 2,
    "max": 3
+  },
+  {
+   "id": "hook_label",
+   "family": "concept-panels",
+   "kind": "overlay",
+   "use": "The video's promise as a fixed white label (black bold uppercase, 2 lines) under the chin for the first 3-7 s.",
+   "props": "{lines:[line1, line2]}",
+   "min": 2.5,
+   "max": 7,
+   "sfx": "soft pop on a"
+  },
+  {
+   "id": "phone_card",
+   "family": "concept-panels",
+   "kind": "overlay",
+   "use": "The hero object (a reel card, or shape window = app/repo/tool) with pills that appear as he names each version/attribute; a pill's variant (glow|ring|flip|cap|dim) changes the card; compare=true shows Original next to it.",
+   "props": "{pills:[{text, at, icon?, kind?: dark|white|amber, variant?}], shape?: phone|window, variant?, compare?, originalLabel?}",
+   "min": 3,
+   "max": 9,
+   "hideCaps": true,
+   "wide": true,
+   "sfx": "tick on each pill"
+  },
+  {
+   "id": "variation_grid",
+   "family": "concept-panels",
+   "kind": "overlay",
+   "use": "Many versions of one thing filling in one by one, then one wins (amber outline + Winner pill).",
+   "props": "{count?: 4-12, cols?, winnerAt?, winner?: index, winnerLabel?}",
+   "min": 4,
+   "max": 9,
+   "hideCaps": true,
+   "wide": true,
+   "sfx": "light ticks as tiles land, chime on winnerAt"
+  },
+  {
+   "id": "settings_panel",
+   "family": "concept-panels",
+   "kind": "overlay",
+   "use": "A setting being changed: colour dots (the pick moves on the word) + a slider whose knob slides + a mini preview that reacts.",
+   "props": "{colorLabel?, colors?:[hex x3], picks?:[[t, index]], zoomLabel?, zoomTo?: 0-1, zoomAt?}",
+   "min": 4,
+   "max": 9,
+   "hideCaps": true,
+   "wide": true,
+   "sfx": "click on each pick, soft slide under the knob"
+  },
+  {
+   "id": "matrix_table",
+   "family": "concept-panels",
+   "kind": "overlay",
+   "use": "A list of levers/options x versions (or a checklist x plans) on a white card; ticks pop in on the words, mixAt fills many; Winner pill. Normally shown inside idea_stage.",
+   "props": "{title, rows:[{label, icon}], cols?, colLabels?:[str], ticks?:[[row, col, t]], mixAt?, winnerAt?, winnerLabel?, sep?: row index}",
+   "min": 4,
+   "max": 10,
+   "hideCaps": true,
+   "wide": true,
+   "sfx": "tick per check"
+  },
+  {
+   "id": "counter_panel",
+   "family": "concept-panels",
+   "kind": "overlay",
+   "use": "A number that rolls up through the values he says (odometer digits) with a tiny label; grid shows the original multiplying into many.",
+   "props": "{steps:[n, ...], ats?:[t per step, when he says it], label, prefix?, decimals?, grid?}",
+   "min": 3.5,
+   "max": 9,
+   "hideCaps": true,
+   "wide": true,
+   "sfx": "soft ticker while rolling"
+  },
+  {
+   "id": "idea_stage",
+   "family": "concept-panels",
+   "kind": "full",
+   "use": "Full screen (max 2 per video, <= 30% of runtime): cream stage with an amber bloom and a glowing circle (or wave) holding ONE other scene centred, for the biggest idea.",
+   "props": "{show: scene id, props: that scene's props, backdrop?: circle|wave, boost?: 1-1.25}",
+   "min": 3.5,
+   "max": 8,
+   "sfx": "soft whoosh on a and b"
+  },
+  {
+   "id": "prompt_bar",
+   "family": "neon-ad",
+   "kind": "full",
+   "use": "He tells an AI/agent/tool to do something: the prompt types his instruction, then the video runs past as a filmstrip and tool chips tick.",
+   "props": "{text, chips?:[<=5 tool names]}",
+   "min": 2.5,
+   "max": 5,
+   "sfx": "keyboard ticks while typing, click on send, tick per chip"
+  },
+  {
+   "id": "cut_strip",
+   "family": "neon-ad",
+   "kind": "full",
+   "use": "Cutting/trimming/removing (mistakes, silences, filler): tilted filmstrip + waveform, red chunks cut out, a clock counts the runtime down.",
+   "props": "{title:{line, word}, clockFrom?: s, clockTo?: s}",
+   "min": 2,
+   "max": 4.5,
+   "sfx": "snip per cut, soft ticking clock"
+  },
+  {
+   "id": "timeline_lanes",
+   "family": "neon-ad",
+   "kind": "full",
+   "use": "Organising footage/graphics/voice/music, 'every part of the edit': perspective timeline lanes filling in.",
+   "props": "{title:{line, word}, lanes?:[str], clock?}",
+   "min": 2,
+   "max": 4.5,
+   "sfx": "whoosh per lane"
+  },
+  {
+   "id": "ring_counter",
+   "family": "neon-ad",
+   "kind": "full",
+   "use": "A duration or small count (under 30 minutes, 5 steps): number counting up inside a gradient ring.",
+   "props": "{to, from?, unit, headline?:{kicker?, line?, word?}}",
+   "min": 1.8,
+   "max": 3.5,
+   "sfx": "riser into the end value"
+  },
+  {
+   "id": "particle_number",
+   "family": "neon-ad",
+   "kind": "full",
+   "use": "A big proof number (subscribers, students, views): gradient dust assembling the number, grey label below.",
+   "props": "{text: '600K+', label}",
+   "min": 1.8,
+   "max": 3.5,
+   "sfx": "shimmer as it assembles"
+  },
+  {
+   "id": "price_strike",
+   "family": "neon-ad",
+   "kind": "full",
+   "use": "A price or cost that drops (or something free vs paid): old price struck through, new price scrambles in.",
+   "props": "{from: '$100', to: '$10', label?, headline?}",
+   "min": 1.8,
+   "max": 3.5,
+   "sfx": "swipe on the strike, ticks on the scramble"
+  },
+  {
+   "id": "node_graph",
+   "family": "neon-ad",
+   "kind": "full",
+   "use": "An automation/workflow (trigger → agent → steps → result): cards wired by gradient lines, result card pops with a check.",
+   "props": "{headline?:{line, word}, trigger, agent, outputs:[3 short], result?}",
+   "min": 2.5,
+   "max": 5,
+   "sfx": "pop per card, chime on the result"
+  },
+  {
+   "id": "stat_card",
+   "family": "neon-ad",
+   "kind": "full",
+   "use": "Growth/results (followers, views, revenue): a count rolling up over a rising gradient chart + optional revenue card.",
+   "props": "{headline?, count:{from, to, label, prefix?}, revenue?:{to, label, prefix?, decimals?}, decimals?}",
+   "min": 2.2,
+   "max": 4.5,
+   "sfx": "ticker while counting, cash pop on revenue"
+  },
+  {
+   "id": "comment_stack",
+   "family": "neon-ad",
+   "kind": "full",
+   "use": "Objections, what people say, 'everyone thinks…': comments fan in, the front one types.",
+   "props": "{comments:[{user, text}] (<=4), typing:{user, text}, headline?}",
+   "min": 2.2,
+   "max": 4.5,
+   "sfx": "pop per comment, typing ticks"
+  },
+  {
+   "id": "ai_dashboard",
+   "family": "neon-ad",
+   "kind": "full",
+   "use": "A whole business/system run with AI (content, editing, marketing, sales): four working cards around a glowing hub.",
+   "props": "{headline?:{kicker?, word}, hub?, cards?:[{title, icon, kind: thumbs|bars|chart|list, items?:[<=4 short lines for list]}] x4}",
+   "min": 2.5,
+   "max": 5,
+   "sfx": "whoosh in, soft ticks as cards work"
+  },
+  {
+   "id": "gradient_headline",
+   "family": "neon-ad",
+   "kind": "full",
+   "use": "A single big idea/event word (Cyber Monday, better/faster/easier): huge gradient word on black with a star drift; reflect for a big event.",
+   "props": "{kicker?, line?, word, reflect?, size?}",
+   "min": 1.2,
+   "max": 3,
+   "sfx": "impact on a"
+  },
+  {
+   "id": "split",
+   "family": "neon-ad",
+   "kind": "split",
+   "use": "Graphic in the top half + the speaker below a curved arc of light: when he explains a graphic and his face should stay on.",
+   "props": "{show: scene id, props: that scene's props}",
+   "min": 2.5,
+   "max": 5,
+   "sfx": "whoosh on a"
+  },
+  {
+   "id": "framed_speaker",
+   "family": "neon-ad",
+   "kind": "full",
+   "use": "Emphasis on him (who he is, a promise): the speaker shrinks into a glowing gradient frame on black; captions stay on.",
+   "props": "{pill?, pillAt?}",
+   "min": 1.5,
+   "max": 3.5,
+   "keepCaps": true,
+   "sfx": "soft riser"
+  },
+  {
+   "id": "cta_pill",
+   "family": "neon-ad",
+   "kind": "overlay",
+   "use": "The call to action over the speaker: a gradient pill button (Enroll today →, Link in bio →) that presses once.",
+   "props": "{text, icon?, pressAt?}",
+   "min": 1.5,
+   "max": 3.5,
+   "hideCaps": true,
+   "sfx": "click on pressAt"
   }
  ]
 }
