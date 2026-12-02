@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "scenes": [
   {
    "id": "headline",
@@ -7,22 +7,22 @@
    "use": "Hook at 0 s (and a callback near the end): her headline style.",
    "props": "{pre?, main, post?, postAt?, strikeAt?, icon?}",
    "min": 1.5,
-   "max": 4.0
+   "max": 4
   },
   {
    "id": "pills",
    "kind": "overlay",
-   "use": "Two short contrasting phrases stamped at the top (A \u2260 B, this not that).",
+   "use": "Two short contrasting phrases stamped at the top (A ≠ B, this not that).",
    "props": "{items:[{text, at, dark?, icon?}]}",
-   "min": 1.0,
-   "max": 3.0
+   "min": 1,
+   "max": 3
   },
   {
    "id": "label_slide",
    "kind": "overlay",
    "use": "Who/what label: a role, place, product, step name.",
    "props": "{text, icon?}",
-   "min": 1.0,
+   "min": 1,
    "max": 2.5
   },
   {
@@ -31,7 +31,7 @@
    "use": "One key word she stresses, stamped at the top (optionally with a pre-line and rays).",
    "props": "{word, pre?, preAt?, rays?}",
    "min": 0.8,
-   "max": 2.0
+   "max": 2
   },
   {
    "id": "sticky_note",
@@ -39,15 +39,15 @@
    "use": "A reminder / rule / quote she tells herself.",
    "props": "{kicker?, text}",
    "min": 0.8,
-   "max": 2.0
+   "max": 2
   },
   {
    "id": "icon_pop",
    "kind": "overlay",
    "use": "A list of things (wins, tools, items) popping in; optional fly away when they are lost.",
    "props": "{icons:[lucide names], ats?:[s], awayAt?}",
-   "min": 1.0,
-   "max": 3.0
+   "min": 1,
+   "max": 3
   },
   {
    "id": "crack",
@@ -55,14 +55,14 @@
    "use": "Wreck / break / shatter moment (add a shake in camera.shakes at the same time).",
    "props": "{x?, y?}",
    "min": 0.5,
-   "max": 1.0
+   "max": 1
   },
   {
    "id": "stack_words",
    "kind": "overlay",
    "use": "A word she repeats (3 times): stamped bigger each time. Pair with jump-cut zooms.",
    "props": "{word, ats:[s,s,s]}",
-   "min": 1.0,
+   "min": 1,
    "max": 2.5
   },
   {
@@ -70,7 +70,7 @@
    "kind": "overlay",
    "use": "Warm hopeful light for the answer/resolution, optional icon with rays (faith, success).",
    "props": "{icon?, iconAt?}",
-   "min": 1.0,
+   "min": 1,
    "max": 3.5
   },
   {
@@ -79,15 +79,15 @@
    "use": "Her core line, word by word, full screen (dark or paper). Max ~2.5 s.",
    "props": "{lines:[{words:[[word, at]], big?}], dark?, strikeAt?}",
    "min": 1.5,
-   "max": 3.0
+   "max": 3
   },
   {
    "id": "object_drop",
    "kind": "full",
    "use": "Something put on a pedestal / made too important, optionally cracked and taken away.",
    "props": "{kicker?:[[w,at]], sub?:[[w,at]], icon, label?, word, wordAt, crackAt?, awayAt?, awayWord?}",
-   "min": 3.0,
-   "max": 6.0
+   "min": 3,
+   "max": 6
   },
   {
    "id": "swap_object",
@@ -95,30 +95,30 @@
    "use": "Give vs take, before vs after, in vs out: an object slides in then flies out.",
    "props": "{line1:[[w,at]], line2:[[w,at]], icon, inAt, outAt}",
    "min": 1.5,
-   "max": 3.0
+   "max": 3
   },
   {
    "id": "peel_grid",
    "kind": "full",
    "use": "Losing everything / stripping away: icons peel off, then a big word and a question.",
-   "props": "{kicker?:[[w,at]], icons:[\u22646], popAt, peelAt, word?, wordAt?, sub?:[[w,at]], question?:[[w,at]]}",
-   "min": 3.0,
-   "max": 5.0
+   "props": "{kicker?:[[w,at]], icons:[≤6], popAt, peelAt, word?, wordAt?, sub?:[[w,at]], question?:[[w,at]]}",
+   "min": 3,
+   "max": 5
   },
   {
    "id": "blocks_build",
    "kind": "split",
    "use": "Building a foundation / steps stacking, an icon on top, up to 2 check pills.",
    "props": "{kicker?, title?, titleAt?, icon?, blockAts:[3 s], pills?:[{text, at}]}",
-   "min": 3.0,
-   "max": 5.0
+   "min": 3,
+   "max": 5
   },
   {
    "id": "ring_fill",
    "kind": "split",
    "use": "Time / money / energy filling up (a dial), then a check box with a title.",
    "props": "{kicker?:[[w,at]], heartAt?, label?, ringAt, fill?, checkTitle?:[[w,at]], checkAt?}",
-   "min": 3.0,
+   "min": 3,
    "max": 6.5
   },
   {
@@ -127,15 +127,105 @@
    "use": "Do / don't list: check cards and a breaking chain, then a question.",
    "props": "{cards:[{text, at, kind: check|break|x, breakAt?}], question?:[[w,at]]}",
    "min": 2.5,
-   "max": 4.0
+   "max": 4
+  },
+  {
+   "id": "comment_hook",
+   "kind": "overlay",
+   "use": "HOOK at a=0 when the video answers a question, doubt or complaint: a viewer comment card (text = the comment in a viewer's words, ≤70 chars, may end with one emoji; reply = his short answer). Lasts until the first flash_whip.",
+   "props": "{text, reply?, user?}",
+   "min": 1.2,
+   "max": 2.4,
+   "hideCaps": true,
+   "sfx": "pop on a, tick under the reply"
+  },
+  {
+   "id": "flash_whip",
+   "kind": "overlay",
+   "use": "TRANSITION (0.43 s): x-ray negative flash + blurred whip through black. Use right after comment_hook, before a big reveal or between two ideas; mode black = blur push, grey = 2-frame grain blink.",
+   "props": "{mode?: xray|black|grey}",
+   "min": 0.43,
+   "max": 0.45,
+   "fx": true,
+   "sfx": "glitch on a, quick woosh at a+0.17"
+  },
+  {
+   "id": "depth_word",
+   "kind": "overlay",
+   "use": "THE key word of a line as a giant word BEHIND his head (depth). pre = the words before it (2-5), word = the payoff word. At least once per reel.",
+   "props": "{pre?, preAt?, word, wordAt, accent?}",
+   "min": 1.2,
+   "max": 2.6,
+   "room": 760,
+   "hideCaps": true,
+   "sfx": "riser into wordAt, soft heavy impact on wordAt"
+  },
+  {
+   "id": "type_stack",
+   "kind": "overlay",
+   "use": "A punchline as mixed type: small light line + script accent word + one huge heavy word (e.g. \"You're not\" / \"competing on\" / \"price\"). circleAt draws a hand-drawn circle round the big word (contrast, the real answer).",
+   "props": "{small?, smallAt?, script?, scriptAt?, big, bigAt, circleAt?, accent?}",
+   "min": 1.4,
+   "max": 3,
+   "hideCaps": true,
+   "sfx": "swoosh on smallAt, impact on bigAt, swipe on circleAt"
+  },
+  {
+   "id": "pixel_word",
+   "kind": "overlay",
+   "use": "Fast list of 2-5 single words said in a row (Why · hours · on · work): pixel font, each swaps in place as said. Techy / numbers / AI topics.",
+   "props": "{words:[[word, at]], accent?}",
+   "min": 1,
+   "max": 3,
+   "hideCaps": true,
+   "sfx": "glitch on the first word, tick on each swap, quick woosh at the exit"
+  },
+  {
+   "id": "glass_stack",
+   "kind": "overlay",
+   "use": "A short answer or reframe (≤7 words, e.g. \"they care what it fixes\") on tilted frosted-glass cards with an accent bloom; mark = ?, !, a number or emoji-free symbol on the back card (or icon). The footage shrinks to the bottom. At least once per reel.",
+   "props": "{words:[[word, at]], mark?, icon?, tag?, accent?}",
+   "min": 1.8,
+   "max": 3.5,
+   "room": 1000,
+   "hideCaps": true,
+   "sfx": "swoosh on a, drop pop when the front card lands (a+0.3)"
+  },
+  {
+   "id": "orb_streak",
+   "kind": "overlay",
+   "use": "TRANSITION (0.5 s): a glowing orb with a comet tail crosses below his face and whips into the next scene. Use before a full-screen scene or the end card.",
+   "props": "{color?}",
+   "min": 0.5,
+   "max": 0.55,
+   "fx": true,
+   "sfx": "whoosh on a"
+  },
+  {
+   "id": "orbit_chips",
+   "kind": "full",
+   "use": "A list of 3-8 things (tasks, tools, problems, features) as glass chips orbiting a glowing sphere; line = the sentence that introduces them. tag = high|medium|low or a 1-word label.",
+   "props": "{line?:[[w,at]], chips:[{text, at, tag?}], accent?}",
+   "min": 2.5,
+   "max": 5,
+   "sfx": "swoosh on a, tick per chip"
+  },
+  {
+   "id": "burst_word",
+   "kind": "full",
+   "use": "A short line said slowly for weight (Focus on what matters): squares burst on black, words swap one at a time; flash = a 1-3 word white card after the last word.",
+   "props": "{words:[[word, at]], flash?, accent?}",
+   "min": 1.8,
+   "max": 3.5,
+   "sfx": "ticks as squares land, impact on the flash card"
   },
   {
    "id": "end_card",
    "kind": "full",
-   "use": "Always last (\u22482.5 s after she stops): core line, CTA (her own CTA if she said one, else \"follow for more\"), handle.",
+   "use": "Always last (≈2.5 s after she stops): core line, CTA (her own CTA if she said one, else \"follow for more\"), handle.",
    "props": "{line1, line2?, cta?, handle?}",
-   "min": 2.0,
-   "max": 3.0
+   "min": 2,
+   "max": 3
   }
  ]
 }

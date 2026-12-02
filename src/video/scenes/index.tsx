@@ -9,6 +9,7 @@ import { useTime } from '../time'
 import * as M from '../motion'
 import { LetterRise, WordRise, Stamp, CardSlide, Strike, Rise } from '../components/primitives'
 import { Crack, Rays, Panel, Said, Marker, FaceBubble } from '../components/edit'
+import { SHOWREEL_SCENES } from './showreel'
 
 // ---- theme ---------------------------------------------------------------------------------------------------------
 export type Theme = {
@@ -24,7 +25,10 @@ export const DEFAULT_THEME: Theme = {
 export const ThemeCtx = createContext<Theme>(DEFAULT_THEME)
 const useTheme = () => useContext(ThemeCtx)
 /** Footage frames + face for scenes that show the speaker (face bubble). Set by the composition. */
-export type FootageInfo = { base: string; count: number; face: { x: number; y: number; h: number }; frameT: number }
+export type FootageInfo = { base: string; count: number; face: { x: number; y: number; h: number }; frameT: number
+  /** face box as it is ON SCREEN now (after camera + room shrink) */ screen?: { x: number; y: number; h: number }
+  /** footage pixel p is drawn at A·p + B (so effects can redraw the frame or a matte exactly over it) */ xf?: { A: number; Bx: number; By: number }
+  /** optional person matte frames (`${matte}/0001.png`…): person BLACK, background WHITE */ matte?: string }
 export const FootageCtx = createContext<FootageInfo | null>(null)
 
 const display = (T: Theme, size: number, color: string, extra: CSSProperties = {}): CSSProperties => ({ fontFamily: T.fonts.display, fontSize: size, color, textTransform: 'uppercase', letterSpacing: '-0.01em', lineHeight: 1.0, ...extra })
@@ -253,7 +257,10 @@ function EndCard({ a, b, line1, line2, cta = 'follow for more', handle }: P<{ li
 }
 
 // ---- registry (read by the composition, and exported to catalog/scenes.json for the planner) -------------------------
-export type SceneDef = { id: string; kind: 'overlay' | 'full' | 'split'; use: string; props: string; min?: number; max?: number; C: (p: any) => ReactNode }
+// room = the scene needs empty space above the head: the composition shrinks the footage toward the bottom until the head
+// top is at this y (blurred copy behind). fx = transition drawn above everything (may overlap any scene).
+// hideCaps = the scene shows the spoken words itself, so captions hide while it runs. sfx = the sound the planner puts on it.
+export type SceneDef = { id: string; kind: 'overlay' | 'full' | 'split'; use: string; props: string; min?: number; max?: number; room?: number; fx?: boolean; hideCaps?: boolean; sfx?: string; C: (p: any) => ReactNode }
 export const SCENES: SceneDef[] = [
   { id: 'headline', kind: 'overlay', use: 'Hook at 0 s (and a callback near the end): her headline style.', props: '{pre?, main, post?, postAt?, strikeAt?, icon?}', min: 1.5, max: 4, C: Headline },
   { id: 'pills', kind: 'overlay', use: 'Two short contrasting phrases stamped at the top (A ≠ B, this not that).', props: '{items:[{text, at, dark?, icon?}]}', min: 1, max: 3, C: Pills },
@@ -271,6 +278,7 @@ export const SCENES: SceneDef[] = [
   { id: 'blocks_build', kind: 'split', use: 'Building a foundation / steps stacking, an icon on top, up to 2 check pills.', props: '{kicker?, title?, titleAt?, icon?, blockAts:[3 s], pills?:[{text, at}]}', min: 3, max: 5, C: BlocksBuild },
   { id: 'ring_fill', kind: 'split', use: 'Time / money / energy filling up (a dial), then a check box with a title.', props: '{kicker?:[[w,at]], heartAt?, label?, ringAt, fill?, checkTitle?:[[w,at]], checkAt?}', min: 3, max: 6.5, C: RingFill },
   { id: 'check_cards', kind: 'split', use: 'Do / don\'t list: check cards and a breaking chain, then a question.', props: '{cards:[{text, at, kind: check|break|x, breakAt?}], question?:[[w,at]]}', min: 2.5, max: 4, C: CheckCards },
+  ...SHOWREEL_SCENES,
   { id: 'end_card', kind: 'full', use: 'Always last (≈2.5 s after she stops): core line, CTA (her own CTA if she said one, else "follow for more"), handle.', props: '{line1, line2?, cta?, handle?}', min: 2, max: 3, C: EndCard },
 ]
 export const SCENE_BY_ID = Object.fromEntries(SCENES.map(s => [s.id, s])) as Record<string, SceneDef>

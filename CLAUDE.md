@@ -5,6 +5,7 @@ It pairs with `andrewpreneur/content-management` (the content engine), which mak
 
 ## Start here
 - Video rules (non-negotiable): `docs/video-rules.md`.
+- Showreel scenes (comment hook, x-ray whip, depth word, type stack, pixel word, glass stack, orb streak, orbit chips, burst): `src/video/scenes/showreel.tsx`, how each moves in `docs/showreel-techniques.md`. After changing scenes run `node tools/scenes-catalog.mjs` and copy `catalog/scenes.json` to content-hq `_shared/scenecatalog.json`.
 - Find anything: `npm run find -- <what you need>` (searches `catalog/*.json`: ours, GSAP, Kokonut, saved 21st).
 - Skills: `video-components` (entry point), `gsap-video`, `kokonut-ui`, `21st-dev` in `.claude/skills/`.
 - Render: `npm run shoot -- <compId> <fmt>`; stills: `npm run still -- <compId> <fmt> t...`; gallery: `npm run dev`.
