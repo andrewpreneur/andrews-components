@@ -6,6 +6,7 @@ It pairs with `andrewpreneur/content-management` (the content engine), which mak
 ## Start here
 - Video rules (non-negotiable): `docs/video-rules.md`.
 - Showreel scenes (comment hook, x-ray whip, depth word, type stack, pixel word, glass stack, orb streak, orbit chips, burst): `src/video/scenes/showreel.tsx`, how each moves in `docs/showreel-techniques.md`. After changing scenes run `node tools/scenes-catalog.mjs` and copy `catalog/scenes.json` to content-hq `_shared/scenecatalog.json`.
+- Regions (what is where: face, hands, pointing, screen footage, free space): `tools/frame_regions.py` → plan.json `regions`, format `docs/regions.md`. Graphics go where he points and never over screen footage.
 - Style families (one visual system per video): `src/video/families/<id>/` (family.json + scenes.tsx + reference/), found
   automatically; plan.json `"style": "<id>"` makes AutoEdit use only that family. Built: `concept-panels` (docs/concept-panels.md),
   `neon-ad` (docs/neon-ad.md). New one from a reel: `docs/style-from-reference.md`. Sampler: `family-<id>` composition.

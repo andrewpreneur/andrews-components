@@ -20,7 +20,7 @@ export function shiftTimes(v: unknown, t0: number, key = ''): unknown {
 export function samplePlan(fam: Family): FamilyPlan {
   const A = autoPlan as unknown as Partial<FamilyPlan>
   const scenes = fam.scenes.map((s, i) => ({ id: s.id, a: i * SAMPLE_SECONDS + 0.2, b: (i + 1) * SAMPLE_SECONDS - 0.1, props: shiftTimes(s.example ?? {}, i * SAMPLE_SECONDS + 0.2) as Record<string, unknown> }))
-  return { style: fam.id, fps: 30, dur: fam.scenes.length * SAMPLE_SECONDS, frames: A.frames ?? { count: 1 }, videoEnd: A.videoEnd, words: A.words ?? [], face: A.face ?? [], camera: A.camera, scenes }
+  return { style: fam.id, fps: 30, dur: fam.scenes.length * SAMPLE_SECONDS, frames: A.frames ?? { count: 1 }, videoEnd: A.videoEnd, words: A.words ?? [], face: A.face ?? [], camera: A.camera, regions: A.regions, scenes }
 }
 export function makeSampler(fam: Family) {
   const plan = samplePlan(fam)

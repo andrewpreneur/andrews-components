@@ -6,6 +6,7 @@ import { useContext, type CSSProperties, type ReactNode } from 'react'
 import { useTime } from '../../time'
 import * as M from '../../motion'
 import { FootageCtx, Icon } from '../../scenes'
+import { usePlacer } from '../engine'
 
 // ---- look ------------------------------------------------------------------------------------------------------------
 const H = 1920
@@ -18,24 +19,30 @@ type Base = { a: number; b: number; place?: Place; boost?: number }
 
 /** Where a panel of w×h goes: across the torso under the chin (never over the face), scaled down if the band is short.
  *  Inside the idea stage: centred on `place`, scaled by `boost`. */
-function usePanel(w: number, h: number, place?: Place, boost = 1) {
-  const F2 = useContext(FootageCtx); const s = F2?.screen
+function usePanel(w: number, h: number, place?: Place, boost = 1): { left: number; top: number; scale: number; from?: [number, number]; b?: number } | null {
+  const F2 = useContext(FootageCtx); const pl = usePlacer(); const s = pl?.face ?? F2?.screen
   if (place) return { left: place.cx - w / 2, top: place.cy - (h * boost) / 2, scale: boost }
-  const chin = s && s.h > 0 ? s.y + 0.62 * s.h : 0.4 * H
-  let top = Math.max(chin + 60, 0.5 * H); let scale = Math.min(1, (0.88 * H - top) / h)
+  const chin = pl?.below ?? (s && s.h > 0 ? s.y + 0.62 * s.h : 0.4 * H)
+  let top = Math.max(chin + (pl?.below != null ? 24 : 60), 0.5 * H); let scale = Math.min(1, (0.86 * H - top) / h)
   // a big face leaves a short band: keep panels readable (≥ 0.78) by tucking them up to the chin line, then past 0.88
   if (scale < 0.78) { scale = 0.78; top = Math.max(chin + 12, Math.min(top, 0.9 * H - h * scale)) }
-  return { left: 540 - w / 2, top, scale }
+  const def = { left: 540 - w / 2, top, scale }
+  // with regions (plan.regions): the engine's placer puts it where he points, else here, else the free space; null = hide
+  if (!pl) return def
+  const spot = pl.place(w, h * scale, { left: def.left, top: def.top }); if (!spot) return null
+  return { left: spot.left, top: spot.top, scale: spot.scale * scale, from: spot.from, b: spot.b }
 }
 /** Enter in ~5 frames (fade + 16 px rise + 0.96→1), quick fade out. glass = this box IS the glass panel (opacity is applied to
  *  the glass element itself so its backdrop blur keeps seeing the footage). */
-function Pop({ a, b, x, y, w, h, scale = 1, glass, light, dy = 16, children, style }: { a: number; b: number; x: number; y: number; w?: number; h?: number; scale?: number; glass?: boolean; light?: boolean; dy?: number; children: ReactNode; style?: CSSProperties }) {
+function Pop({ a, b, x, y, w, h, scale = 1, glass, light, dy = 16, from, children, style }: { a: number; b: number; x: number; y: number; w?: number; h?: number; scale?: number; glass?: boolean; light?: boolean; dy?: number; from?: [number, number]; children: ReactNode; style?: CSSProperties }) {
   const t = useTime(); if (t < a) return null
   const p = M.ease.outCubic((t - a) / (5 / 30)); const o = 1 - M.cl((t - (b - 0.2)) / 0.2)
   const box: CSSProperties = glass
     ? { background: C.glass, backdropFilter: 'blur(18px)', WebkitBackdropFilter: 'blur(18px)', border: `1px solid ${C.rim}`, borderRadius: 22, boxShadow: '0 24px 60px rgba(0,0,0,.35)' }
     : light ? { background: '#FCFAF7', borderRadius: 34, boxShadow: '0 30px 70px rgba(150,95,20,.18), 0 2px 0 rgba(255,255,255,.9) inset' } : {}
-  return <div style={{ position: 'absolute', left: x, top: y, width: w, height: h, opacity: p * o, transformOrigin: 'top center', transform: `translateY(${(1 - p) * dy}px) scale(${(0.96 + 0.04 * p) * scale})`, ...box, ...style }}>{children}</div>
+  // anchored to a point: enter from his fingertip (a short travel along the pointing direction) instead of the plain rise
+  const off = from && w != null && h != null ? [(from[0] - (x + w / 2)) * 0.3 * (1 - p), (from[1] - (y + (h * scale) / 2)) * 0.3 * (1 - p)] : [0, (1 - p) * dy]
+  return <div style={{ position: 'absolute', left: x, top: y, width: w, height: h, opacity: p * o, transformOrigin: 'top center', transform: `translate(${off[0]}px, ${off[1]}px) scale(${(0.96 + 0.04 * p) * scale})`, ...box, ...style }}>{children}</div>
 }
 
 /** The hero object: a 9:16 reel card (dark, amber glow, title bars top, caption bars bottom). Variants move/ring/flip/dim the glow. */
@@ -79,13 +86,16 @@ const fade = (t: number, at: number, d = 0.3) => M.cl((t - at) / d)
 // ---- scenes ----------------------------------------------------------------------------------------------------------
 /** HOOK LABEL: white rounded box, black bold UPPERCASE, two lines, under the chin for the first ~4-7 s. */
 function HookLabel({ a, b, lines, text }: Base & { lines?: string[]; text?: string }) {
-  const F2 = useContext(FootageCtx); const s = F2?.screen
+  const F2 = useContext(FootageCtx); const pl = usePlacer(); const s = pl?.face ?? F2?.screen
   const L = (lines ?? String(text ?? '').split('\n')).slice(0, 2)
   const longest = Math.max(...L.map(l => l.length)); const size = Math.min(48, 860 / (longest * 0.62)); const boxH = size * 1.14 * L.length + 36
   // below the tight-build caption line (which sits at max(chin + 30, 47 %)), never touching it
-  const capTop = s && s.h > 0 ? Math.max(s.y + 0.62 * s.h + 30, 0.47 * H) : 0.5 * H
+  const capTop = pl?.below != null ? Math.max(pl.below + 30, 0.47 * H) : s && s.h > 0 ? Math.max(s.y + 0.62 * s.h + 30, 0.47 * H) : 0.5 * H
   const cy = M.cl(Math.max(capTop + 90 + boxH / 2, 0.62 * H), 0.6 * H, 0.84 * H)
-  return <Pop a={a} b={b} x={0} y={cy - boxH / 2} w={1080} style={{ display: 'flex', justifyContent: 'center' }}>
+  const bw = Math.min(1020, longest * size * 0.64 + 64)
+  const spot = pl ? pl.place(bw, boxH, { left: 540 - bw / 2, top: cy - boxH / 2 }) : { left: 540 - bw / 2, top: cy - boxH / 2, scale: 1 }
+  if (!spot) return null
+  return <Pop a={a} b={spot.b ?? b} x={spot.left} y={spot.top} w={bw} h={boxH} scale={spot.scale} from={spot.from} style={{ display: 'flex', justifyContent: 'center', whiteSpace: 'nowrap' }}>
     <div style={{ background: '#fff', borderRadius: 22, padding: '18px 32px', textAlign: 'center', boxShadow: '0 10px 34px rgba(0,0,0,.2)', ...type(size, 800, '#111', { letterSpacing: '-0.01em', textTransform: 'uppercase', lineHeight: 1.14 }) }}>{L.map((l, i) => <div key={i}>{l}</div>)}</div>
   </Pop>
 }
@@ -99,14 +109,14 @@ function PhoneCard({ a, b, pills = [], shape = 'phone', variant = 'glow', compar
   const side = !compare
   const below = side ? 30 : pills.length > 1 ? 40 + (pills.length - 1) * 70 : 30
   const W = compare ? cw * 2 + 60 : cw + 360, Ht = ch + below + 30
-  const P = usePanel(W, Ht, place, boost)
+  const P = usePanel(W, Ht, place, boost); if (!P) return null
   const vs = pills.filter(p => p.variant && t >= p.at); const cur = vs.length ? vs[vs.length - 1] : null
   const prev = vs.length > 1 ? vs[vs.length - 2].variant! : variant
   const k = cur ? fade(t, cur.at) : 1
   const card = (v: string, seed: number) => shape === 'window' ? <MiniWindow w={cw} seed={seed} /> : <MiniPhone w={cw} v={v} seed={seed} />
   const cx = compare ? cw + 60 + cw / 2 : cw / 2 + 20
   return (
-    <Pop a={a} b={b} x={P.left} y={P.top} w={W} h={Ht} scale={P.scale}>
+    <Pop a={a} b={P.b ?? b} x={P.left} y={P.top} w={W} h={Ht} scale={P.scale} from={P.from}>
       {compare && <>
         <div style={{ position: 'absolute', left: 0, top: 30 }}>{card('glow', 0)}</div>
         <div style={{ position: 'absolute', left: 0, width: cw, top: 30 + ch + 20, textAlign: 'center', ...type(30, 400, place ? 'rgba(30,26,20,.55)' : C.muted) }}>{originalLabel}</div>
@@ -128,13 +138,13 @@ function PhoneCard({ a, b, pills = [], shape = 'phone', variant = 'glow', compar
 
 /** VARIATION GRID: big card + a grid of versions filling in one by one; one wins (amber outline + ✓ Winner pill). */
 function VariationGrid({ a, b, count = 8, cols = 4, winnerAt, winner = 2, winnerLabel = 'Winner', place, boost = 1 }: Base & { count?: number; cols?: number; winnerAt?: number; winner?: number; winnerLabel?: string }) {
-  const t = useTime(); const W = 900, Ht = 440; const P = usePanel(W, Ht, place, boost)
+  const t = useTime(); const W = 900, Ht = 440; const P = usePanel(W, Ht, place, boost); if (!P) return null
   const n = Math.min(12, count), rows = Math.ceil(n / cols), tw = Math.min(100, (560 - (cols - 1) * 18) / cols), th = tw * 1.62
   const gh = rows * th + (rows - 1) * 22; const wAt = winnerAt ?? a + 0.3 + n * 0.16 + 1.0
   const VAR = ['glow', 'ring', 'cap', 'glow', 'ring', 'ring', 'cap', 'glow', 'dim', 'ring', 'cap', 'glow']
   const won = t >= wAt; const scan = Math.floor((t - a) / 0.35) % n
   return (
-    <Pop a={a} b={b} x={P.left} y={P.top} w={W} h={Ht} scale={P.scale} glass>
+    <Pop a={a} b={P.b ?? b} x={P.left} y={P.top} w={W} h={Ht} scale={P.scale} from={P.from} glass>
       <div style={{ position: 'absolute', left: 40, top: 40 }}>
         <MiniPhone w={210} v="glow" seed={3} />
         <div style={{ position: 'absolute', left: 0, top: 0, opacity: won ? fade(t, wAt) : 0 }}><MiniPhone w={210} v={VAR[winner % VAR.length]} seed={3} /></div>
@@ -155,13 +165,13 @@ function VariationGrid({ a, b, count = 8, cols = 4, winnerAt, winner = 2, winner
 
 /** SETTINGS PANEL: caption colour dots (the pick moves), a lens-zoom slider whose knob slides, a mini preview that reacts. */
 function SettingsPanel({ a, b, colorLabel = 'Caption colour', colors = ['#F4EFE6', '#E9B45A', '#7A4F1E'], picks, zoomLabel = 'Lens zoom', zoomTo = 0.72, zoomAt, place, boost = 1 }: Base & { colorLabel?: string; colors?: string[]; picks?: number[][]; zoomLabel?: string; zoomTo?: number; zoomAt?: number }) {
-  const t = useTime(); const W = 885, Ht = 460; const P = usePanel(W, Ht, place, boost)
+  const t = useTime(); const W = 885, Ht = 460; const P = usePanel(W, Ht, place, boost); if (!P) return null
   const pk = picks ?? [[a + 0.8, 1]]; let pick = 0, pickAt = a; for (const [at, i] of pk) if (t >= at) { pick = i; pickAt = at }
   const zA = zoomAt ?? a + Math.min(2.4, (b - a) * 0.4); const zp = M.ease.inOutSine((t - zA) / 1.8)
   const z = M.cl(zp * zoomTo + (t > zA + 1.8 ? 0.04 * Math.sin((t - zA - 1.8) * 1.1) : 0), 0, 1)
   const moving = t > zA - 0.1 && t < zA + 1.9
   return (
-    <Pop a={a} b={b} x={P.left} y={P.top} w={W} h={Ht} scale={P.scale} glass>
+    <Pop a={a} b={P.b ?? b} x={P.left} y={P.top} w={W} h={Ht} scale={P.scale} from={P.from} glass>
       <div style={{ position: 'absolute', left: 36, top: (Ht - 200 * 1.62) / 2, borderRadius: 20, overflow: 'hidden' }}><MiniPhone w={200} cap={colors[pick]} zoom={1 + 0.7 * z} crop={0.06 + 0.12 * z} seed={2} /></div>
       <div style={{ position: 'absolute', left: 290, top: 50, ...type(34, 400, 'rgba(244,239,230,.82)') }}>{colorLabel}</div>
       {colors.slice(0, 4).map((c, i) => { const on = i === pick; const k = on ? M.ease.outCubic((t - pickAt) / 0.2) : 0
@@ -182,7 +192,7 @@ type Row = { label: string; icon?: string }
 function MatrixTable({ a, b, title = 'Trial reel variations', rows = [{ label: 'Flip', icon: 'square-split-horizontal' }, { label: 'Background', icon: 'image' }, { label: 'Captions', icon: 'captions' }, { label: 'Zoom', icon: 'search' }, { label: 'Hook', icon: 'volume-2' }], cols = 4, colLabels, ticks, mixAt, winnerAt, winnerLabel = 'Winner', sep, place, boost = 1 }: Base & { title?: string; rows?: Row[]; cols?: number; colLabels?: string[]; ticks?: number[][]; mixAt?: number; winnerAt?: number; winnerLabel?: string; sep?: number }) {
   const t = useTime(); const R = rows.slice(0, 7), nc = Math.min(5, cols)
   const W = 930, x0 = 400, colW = (W - x0 - 30) / nc, thumbH = colLabels ? 70 : 112 * 1.62 + 24, rowH = 98
-  const Ht = 130 + thumbH + R.length * rowH + (sep != null ? 40 : 0) + 30; const P = usePanel(W, Ht, place, boost)
+  const Ht = 130 + thumbH + R.length * rowH + (sep != null ? 40 : 0) + 30; const P = usePanel(W, Ht, place, boost); if (!P) return null
   const T: Record<string, number> = {}
   const base = ticks ?? R.map((_, i) => [i, i, a + 0.7 + i * 0.5]).filter(([r, c]) => c < nc && (sep == null || r < sep))
   for (const [r, c, at] of base) T[`${r}:${c}`] = at
@@ -190,7 +200,7 @@ function MatrixTable({ a, b, title = 'Trial reel variations', rows = [{ label: '
   const VAR = ['flip', 'ring', 'cap', 'glow', 'dim']
   const rowY = (i: number) => 130 + thumbH + i * rowH + (sep != null && i >= sep ? 40 : 0)
   return (
-    <Pop a={a} b={b} x={P.left} y={P.top} w={W} h={Ht} scale={P.scale} light>
+    <Pop a={a} b={P.b ?? b} x={P.left} y={P.top} w={W} h={Ht} scale={P.scale} from={P.from} light>
       <div style={{ position: 'absolute', left: 46, top: 48, ...type(46, 500, C.ink, { letterSpacing: '-0.045em' }) }}>{title}</div>
       {winnerAt != null && t >= winnerAt && <Pop a={winnerAt} b={b} x={W - 230} y={38} dy={8}><Pill text={winnerLabel} kind="amber" size={32} /></Pop>}
       {[...Array(nc)].map((_, c) => <div key={c} style={{ position: 'absolute', left: x0 + c * colW + (colW - 112) / 2, top: 125 }}>
@@ -225,12 +235,12 @@ function Digits({ v, decimals = 0, prefix = '', size }: { v: number; decimals?: 
 }
 /** COUNTER PANEL: big rolling number + tiny label; original card → » → a grid of tiny cards that multiplies as it rolls. */
 function CounterPanel({ a, b, steps = [100, 374, 500], ats, label = 'variations', prefix = '', decimals = 0, grid = true, place, boost = 1 }: Base & { steps?: number[]; ats?: number[]; label?: string; prefix?: string; decimals?: number; grid?: boolean }) {
-  const t = useTime(); const W = 885, Ht = grid ? 420 : 190; const P = usePanel(W, Ht, place, boost)
+  const t = useTime(); const W = 885, Ht = grid ? 420 : 190; const P = usePanel(W, Ht, place, boost); if (!P) return null
   const S = steps.length ? steps : [0]; const t0 = a + 0.5, t1 = Math.max(t0 + 0.5, b - 1.2); let v = S[0]
   for (let i = 1; i < S.length; i++) { const sb = ats?.[i] ?? t0 + (i * (t1 - t0)) / (S.length - 1), sa = ats?.[i] != null ? Math.max(ats[i - 1] ?? t0, sb - 1.6) : t0 + ((i - 1) * (t1 - t0)) / (S.length - 1); if (t >= sa) v = M.lerp(S[i - 1], S[i], M.ease.inOutCubic((t - sa) / (sb - sa))) }
   const max = S[S.length - 1] || 1, per = max / 4, blocks = Math.max(1, Math.ceil(v / per - 1e-6)), fill = v / per - (blocks - 1)
   return (
-    <Pop a={a} b={b} x={P.left} y={P.top} w={W} h={Ht} scale={P.scale} glass>
+    <Pop a={a} b={P.b ?? b} x={P.left} y={P.top} w={W} h={Ht} scale={P.scale} from={P.from} glass>
       <div style={{ position: 'absolute', left: 44, top: 40, display: 'flex', alignItems: 'baseline', gap: 22 }}>
         <span style={type(84, 400, C.text, { letterSpacing: '-0.04em', lineHeight: 1.1 })}><Digits v={v} decimals={decimals} prefix={prefix} size={84} /></span>
         <span style={type(28, 300, C.muted)}>{label}</span>

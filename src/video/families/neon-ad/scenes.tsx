@@ -7,7 +7,7 @@ import { createContext, useContext, useLayoutEffect, useMemo, useRef, type CSSPr
 import { useTime } from '../../time'
 import * as M from '../../motion'
 import { FootageCtx, Icon } from '../../scenes'
-import { SpeakerFrame } from '../engine'
+import { SpeakerFrame, usePlacer } from '../engine'
 
 // ---- look ------------------------------------------------------------------------------------------------------------
 const GRAD = 'linear-gradient(90deg,#7B5CFF 0%,#E255C8 55%,#FF8A4C 100%)'
@@ -342,18 +342,43 @@ function FramedSpeaker({ a, pill, pillAt }: Base & { pill?: string; pillAt?: num
   )
 }
 
+/** Where an overlay card goes over the speaker: the engine's placer (his pointing target, else `prefer`, else free space). */
+function useSpot(w: number, h: number, prefer: { left: number; top: number }) {
+  const pl = usePlacer(); if (!pl) return { left: prefer.left, top: prefer.top, scale: 1 } as { left: number; top: number; scale: number; from?: [number, number]; b?: number }
+  return pl.place(w, h, prefer)
+}
+/** Travel in from his fingertip (anchored) or rise from below; 0.35 s ease-out with blur. */
+function FromTip({ at, x, y, w, h, scale = 1, from, children }: { at: number; x: number; y: number; w: number; h: number; scale?: number; from?: [number, number]; children: ReactNode }) {
+  const t = useTime(); if (t < at) return null; const p = ez((t - at) / 0.35)
+  const off = from ? [(from[0] - (x + w / 2)) * 0.45 * (1 - p), (from[1] - (y + h * scale / 2)) * 0.45 * (1 - p)] : [0, (1 - p) * 30]
+  return <div style={{ position: 'absolute', left: x, top: y, width: w, height: h, opacity: M.cl(p * 1.5), transformOrigin: 'top center', transform: `translate(${off[0]}px, ${off[1]}px) scale(${(0.9 + 0.1 * p) * scale})`, filter: p < 0.97 ? `blur(${(1 - p) * 8}px)` : undefined }}>{children}</div>
+}
+/** POINT CARD: a small glass callout over the speaker (icon + grey label + white value, the key word in the gradient). When he
+ *  points, the engine puts it where he points and it flies in from his fingertip. */
+function PointCard({ a, b, icon = 'sparkles', label, value, word }: Base & { icon?: string; label?: string; value?: string; word?: string }) {
+  const t = useTime(); const w = 600, h = label ? 190 : 150; const spot = useSpot(w, h, { left: 540 - w / 2, top: 300 }); if (!spot) return null
+  const e = spot.b ?? b; const o = 1 - M.cl((t - (e - 0.15)) / 0.15)
+  return <FromTip at={a} x={spot.left} y={spot.top} w={w} h={h} scale={spot.scale} from={spot.from}><div style={{ opacity: o }}><Card w={w} h={h} active>
+    <div style={{ position: 'absolute', left: 30, top: 0, bottom: 0, display: 'flex', alignItems: 'center', gap: 26 }}>
+      <div style={{ width: 92, height: 92, borderRadius: 26, background: 'rgba(123,92,255,.18)', display: 'grid', placeItems: 'center', flex: 'none' }}><Icon name={icon} size={52} color="#D9C9FF" stroke={1.7} /></div>
+      <div>{label && <div style={type(32, 500, G.grey, { marginBottom: 6 })}>{label}</div>}<div style={type(58, 600, '#fff', { whiteSpace: 'nowrap' })}>{value}{word && <> <Grad>{word}</Grad></>}</div></div>
+    </div></Card></div></FromTip>
+}
+
 /** CTA PILL: a pill button over the speaker ("Enroll today →", "Link in bio →") that presses once. */
 function CtaPill({ a, b, text = 'Link in bio', icon = 'arrow-right', pressAt }: Base & { text?: string; icon?: string; pressAt?: number }) {
-  const t = useTime(); const o = 1 - M.cl((t - (b - 0.15)) / 0.15); const sh = ((t - a) * 0.7) % 1.6
-  return <Enter at={a} dy={30} style={{ left: 0, right: 0, top: 1480, display: 'flex', justifyContent: 'center' }}>
+  const t = useTime(); const sh = ((t - a) * 0.7) % 1.6
+  const bw = Math.min(1000, text.length * 34 + 220); const spot = useSpot(bw, 150, { left: 540 - bw / 2, top: 1480 }); if (!spot) return null
+  const e = spot.b ?? b; const o = 1 - M.cl((t - (e - 0.15)) / 0.15)
+  return <FromTip at={a} x={spot.left} y={spot.top} w={bw} h={150} scale={spot.scale} from={spot.from}><div style={{ display: 'flex', justifyContent: 'center' }}>
     <div style={{ opacity: o, position: 'relative', overflow: 'hidden', display: 'flex', alignItems: 'center', gap: 18, padding: '30px 56px', borderRadius: 99, background: `linear-gradient(#0D0D12,#0D0D12) padding-box, ${GRAD} border-box`, border: '3px solid transparent', boxShadow: '0 0 50px rgba(123,92,255,.5)', transform: `scale(${M.press(t, pressAt ?? a + 0.9)})`, ...type(54, 600) }}>
       {text}<Icon name={icon} size={50} color="#fff" stroke={2.4} />
       <div style={{ position: 'absolute', top: 0, bottom: 0, left: `${-40 + sh * 100}%`, width: '30%', background: 'linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent)', transform: 'skewX(-20deg)' }} />
-    </div></Enter>
+    </div></div></FromTip>
 }
 
 export const SCENES: Record<string, (p: any) => ReactNode> = {
   prompt_bar: PromptBar, cut_strip: CutStrip, timeline_lanes: TimelineLanes, ring_counter: RingCounter, particle_number: ParticleNumber,
   price_strike: PriceStrike, node_graph: NodeGraph, stat_card: StatCard, comment_stack: CommentStack, ai_dashboard: AiDashboard,
-  gradient_headline: GradientHeadline, split: Split, framed_speaker: FramedSpeaker, cta_pill: CtaPill,
+  gradient_headline: GradientHeadline, split: Split, framed_speaker: FramedSpeaker, cta_pill: CtaPill, point_card: PointCard,
 }

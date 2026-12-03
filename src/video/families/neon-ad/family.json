@@ -48,7 +48,7 @@
   "maxFull": 99,
   "maxFullShare": 0.55
  },
- "planner": "STYLE neon-ad (dense ad, product UI first). A new visual every 1.5-3 s; full-screen UI ~45-55% of the runtime; speaker shots (with big gradient-word captions) mostly at sentence starts. Every graphic is a working MINIATURE of the exact thing said (product UI, numbers, lists), never a decorative word. One gradient, one font, black canvas; only grey and white besides.\n- emph: list the ONE stressed word of each 1-3 word caption phrase (the payoff: 'me', 'subscriptions', 'stocks'); it turns gradient.\n- prompt_bar when he tells an AI/agent/tool to do something; cut_strip for cutting/removing; timeline_lanes for organising an edit.\n- particle_number for a big proof number, ring_counter for a duration/small count, price_strike for a price drop or free vs paid, stat_card for growth/results.\n- node_graph for any automation or workflow; ai_dashboard for a whole system/business; comment_stack for objections or what people say.\n- gradient_headline for one big word/event; framed_speaker for emphasis on him (who he is, a promise); split (any graphic on top, him below an arc of light) when he explains a graphic and should stay on screen; cta_pill over the speaker for the call to action.\n- Hard cuts between scenes on the beat; never two graphics at once. Captions hide under full screens (not under framed_speaker). No AI talking head of the person.",
+ "planner": "STYLE neon-ad (dense ad, product UI first). A new visual every 1.5-3 s; full-screen UI ~45-55% of the runtime; speaker shots (with big gradient-word captions) mostly at sentence starts. Every graphic is a working MINIATURE of the exact thing said (product UI, numbers, lists), never a decorative word. One gradient, one font, black canvas; only grey and white besides.\n- emph: list the ONE stressed word of each 1-3 word caption phrase (the payoff: 'me', 'subscriptions', 'stocks'); it turns gradient.\n- prompt_bar when he tells an AI/agent/tool to do something; cut_strip for cutting/removing; timeline_lanes for organising an edit.\n- particle_number for a big proof number, ring_counter for a duration/small count, price_strike for a price drop or free vs paid, stat_card for growth/results.\n- node_graph for any automation or workflow; ai_dashboard for a whole system/business; comment_stack for objections or what people say.\n- gradient_headline for one big word/event; framed_speaker for emphasis on him (who he is, a promise); split (any graphic on top, him below an arc of light) when he explains a graphic and should stay on screen; cta_pill over the speaker for the call to action.\n- Hard cuts between scenes on the beat; never two graphics at once. Captions hide under full screens (not under framed_speaker). No AI talking head of the person.\nREGIONS (plan.regions from tools/frame_regions.py; same rules in every family): when he points, put the graphic where he points (start an overlay within 0.5 s of regions.points[].t, or set props.anchor \"point\"; the engine places it at the target, flies it in from his fingertip and lands it on the point time; anchor \"none\" opts out). Never cover screen footage: regions.screens are proof, so no full-screen or split scene over a full screen span and no panel over a held screen (the engine trims or hides them, so plan graphics before/after the span instead). Captions and panels never sit on a gesturing hand; captions move to regions.free or hide.",
  "scenes": [
   {
    "id": "prompt_bar",
@@ -273,10 +273,26 @@
    "keepCaps": true
   },
   {
+   "id": "point_card",
+   "kind": "overlay",
+   "hideCaps": true,
+   "use": "A small callout over the speaker (icon + grey label + white value, key word in the gradient). Use it when he points at something or names one fact while on camera; with a point it lands where he points.",
+   "props": "{icon?, label?, value, word?, anchor?: point|none}",
+   "min": 1.2,
+   "max": 3.5,
+   "sfx": "soft whoosh on a",
+   "example": {
+    "icon": "trending-up",
+    "label": "Claude is",
+    "value": "trading",
+    "word": "stocks"
+   }
+  },
+  {
    "id": "cta_pill",
    "kind": "overlay",
    "use": "The call to action over the speaker: a gradient pill button (Enroll today →, Link in bio →) that presses once.",
-   "props": "{text, icon?, pressAt?}",
+   "props": "{text, icon?, pressAt?, anchor?: point|none}",
    "min": 1.5,
    "max": 3.5,
    "sfx": "click on pressAt",

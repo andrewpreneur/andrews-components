@@ -65,7 +65,9 @@ src/video/families/<id>/
   - Each scene is a pure function of `useTime()` that gets `{a, b, ...props}`. No timers, no CSS transitions, no `Date`.
   - It enters as measured, keeps animating its own state while it holds (ticks, counters, sliders, drift), and exits as
     measured.
-  - Read `FootageCtx.screen` (the on-screen face box) and stay out of the face.
+  - Place every overlay through `usePlacer()` from `../engine`: it puts the scene where he points, then at your preferred
+    spot, then in free space, keeping off the face, screens and pointing hands. It returns null when nothing is clear, and
+    then the scene draws nothing. Base the preferred spot on `placer.below` and `placer.face`, not the moving face.
   - Use `SpeakerFrame` from `../engine` to put the speaker inside any box.
   - Every text and label comes from props, so the planner can reuse the scene for any topic.
 - Run `npx tsc -b`, then `node tools/scenes-catalog.mjs`, and copy `catalog/scenes.json` to content-hq
@@ -74,10 +76,13 @@ src/video/families/<id>/
 ## 5. Render a sample on the person's footage
 - Pick 8-10 s of their real footage. Extract the frames to `/dev/shm`:
   `ffmpeg -i clean.mp4 -q:v 3 -start_number 1 frames/%04d.jpg`.
-- Make a face track every 5 frames, smoothed within each shot, as `face: [[t, cx, cy, h], ...]` with `null` where no face
-  was found. Get `words` from step 2, run on their clip.
+- Run `python3 tools/frame_regions.py clean.mp4 regions.json` (face, hands, pointing, screen footage, free space every
+  0.2 s; format in `docs/regions.md`) and put it in the plan as `"regions"`. With regions the plan needs no `face`. Get
+  `words` from step 2, run on their clip.
+- Plan with the regions: when he points, put the graphic where he points (start it on `regions.points[].t`). Never put
+  anything over screen footage (`regions.screens`), and plan graphics before or after it instead.
 - Write `src/compositions/auto/plan.json` by hand:
-  `{"style": "<id>", "fps": 30, "dur", "videoEnd", "frames": {"count"}, "words", "face", "emph"?, "camera": {"cuts", "neutral"?, "sizes"?}, "scenes": [{"id", "a", "b", "props"}]}`.
+  `{"style": "<id>", "fps": 30, "dur", "videoEnd", "frames": {"count"}, "words", "regions", "emph"?, "camera": {"cuts", "sizes"?}, "scenes": [{"id", "a", "b", "props"}]}`.
   Diagram what they actually say, and follow the family's density rules.
 - Stills: `node tools/shoot_edit.mjs auto-edit <frames> /dev/shm/x/s --stills 1.2,3.5,…`, at the middle of every scene.
 - Every scene at once: `node tools/shoot_edit.mjs family-<id> <frames> /dev/shm/x/f --stills 2.6,7.6,…` (each scene gets
@@ -90,7 +95,8 @@ src/video/families/<id>/
   and LOOK at the result.
 - Fix until none of these are left:
   - text clipped or off the frame
-  - anything over the face
+  - anything over the face, a pointing hand or screen footage
+  - a graphic that misses where he points
   - two graphics at once
   - captions over a graphic
   - colours from outside the palette
