@@ -20,5 +20,9 @@ npm run shoot -- showcase 16:9 out/demo.mp4   # render MP4 (Playwright + ffmpeg)
 ```
 21st.dev MCP: works automatically in Andrew's cloud sessions (key saved on the environment). Locally, set `API_KEY_21ST` (never commit it). `.mcp.json` has the `21st` and `shadcn` servers.
 
+## Websites
+
+The `website-design` skill builds client sites from these libraries. Its first-pass mode makes about 10 animated home-page options (desktop and phone) to show a client. Notes: `docs/website-design.md`. Check a running site: `npm run site:check -- <baseUrl> <path...>`.
+
 ## Read next
 `docs/video-rules.md` (rules) · `docs/render-pipeline.md` · `docs/gsap.md` · `docs/kokonut.md` · `docs/watermelon.md` · `docs/21st.md` · `CLAUDE.md` (agents)

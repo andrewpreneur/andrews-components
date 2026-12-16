@@ -14,7 +14,8 @@
     "catalog:kokonut": "node tools/kokonut-sync.mjs",
     "typecheck": "tsc -b",
     "save:21st": "node tools/save-21st.mjs",
-    "vendor:sync": "node tools/vendor-sync.mjs"
+    "vendor:sync": "node tools/vendor-sync.mjs",
+    "site:check": "node tools/site-check.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

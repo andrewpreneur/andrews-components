@@ -6,14 +6,15 @@ It pairs with `andrewpreneur/content-management` (the content engine), which mak
 ## Start here
 - Video rules (non-negotiable): `docs/video-rules.md`.
 - Find anything: `npm run find -- <what you need>` (searches `catalog/*.json`: ours, GSAP, Kokonut, Watermelon, saved 21st).
-- Skills: `video-components` (entry point), `gsap-video`, `kokonut-ui`, `watermelon-ui`, `21st-dev` in `.claude/skills/`.
+- Skills: `video-components` (videos, entry point), `website-design` (client sites; has a first-pass mode), `gsap-video`, `kokonut-ui`, `watermelon-ui`, `21st-dev` in `.claude/skills/`.
+- Websites: `docs/website-design.md`; check a running site on desktop and phone with `npm run site:check -- <baseUrl> <path...>`.
 - Render: `npm run shoot -- <compId> <fmt>`; stills: `npm run still -- <compId> <fmt> t...`; gallery: `npm run dev`.
 
 ## Repo map
 - `src/video/` our deterministic video kit: `motion.ts` (measured curves), `time.tsx` (Stage, useTime, Sequence), `components/` (LetterRise, WordRise, Stamp, CardSlide, Typer, PressButton, Cursor, CountBar, Strike, Rise, Captions, EndCard), `gsap/useGsapTimeline.ts`.
 - `src/compositions/` renderable videos (registry `index.ts`). `src/components/kokonutui/`, `src/components/21st/`, `src/components/watermelon/`, `src/components/ui/` installed third-party components.
 - `vendor/` read-only source of Kokonut UI and Watermelon UI (`npm run vendor:sync` refreshes it and `catalog/watermelon.json`). Search and read it; never import from it.
-- `catalog/` searchable index. `docs/` rules and how-tos. `tools/` shoot, still, find, kokonut-sync, save-21st.
+- `catalog/` searchable index. `docs/` rules and how-tos. `tools/` shoot, still, find, kokonut-sync, save-21st, vendor-sync, site-check.
 
 ## Rules for agents
 - Use live libraries as they are (GSAP, Kokonut, Watermelon, 21st). Don't rebuild a component that exists; install it.
